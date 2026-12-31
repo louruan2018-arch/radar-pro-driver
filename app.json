@@ -8,6 +8,14 @@
     "platforms": [
       "android"
     ],
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Permitir que o Radar Pro Driver use sua localização enquanto você utiliza o aplicativo."
+        }
+      ]
+    ],
     "android": {
       "package": "com.radarprodriver.app"
     }
