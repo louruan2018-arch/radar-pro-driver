@@ -147,11 +147,16 @@ export default function App() {
   }
 
   function cadastrar() {
-    if (!nome.trim() || !telefone.trim() || !cidade.trim()) {
+    if (!nome.trim() || !telefone.trim() || !cidade.trim() || !senha.trim()) {
       Alert.alert(
         'Atenção',
-        'Preencha nome, telefone e cidade para continuar.'
+        'Preencha nome, telefone, cidade e crie uma senha para continuar.'
       );
+      return;
+    }
+
+    if (senha.trim().length < 6) {
+      Alert.alert('Senha muito curta', 'Crie uma senha com pelo menos 6 caracteres.');
       return;
     }
 
@@ -168,8 +173,8 @@ export default function App() {
   }
 
   function entrar() {
-    if (!telefone.trim()) {
-      Alert.alert('Atenção', 'Digite seu telefone.');
+    if (!telefone.trim() || !senha.trim()) {
+      Alert.alert('Atenção', 'Digite seu telefone e sua senha.');
       return;
     }
 
@@ -210,6 +215,10 @@ export default function App() {
           </View>
           <Text style={styles.logoGrande}>RADAR</Text>
           <Text style={styles.logoSubtitulo}>PRO DRIVER</Text>
+          <View style={styles.linhaRadar}>
+            <View style={styles.pontoRadar} />
+            <Text style={styles.radarTexto}>MOTOBOYS  •  MOTORISTAS DE CARRO</Text>
+          </View>
           <Text style={styles.fraseLogo}>
             SUA ROTA. SUA FORÇA. SUA CONQUISTA.
           </Text>
@@ -220,7 +229,7 @@ export default function App() {
             Bem-vindo ao Radar Pro Driver
           </Text>
           <Text style={styles.cardDescricao}>
-            Uma plataforma pensada para motoboys entregadores e motoristas.
+            Conectando profissionais de duas e quatro rodas a novas oportunidades.
           </Text>
         </View>
 
@@ -277,15 +286,15 @@ export default function App() {
           <TouchableOpacity
             style={[
               styles.tipoBotao,
-              tipo === 'Motorista' && styles.tipoSelecionado,
+              tipo === 'Motorista de carro' && styles.tipoSelecionado,
             ]}
-            onPress={() => selecionarTipo('Motorista')}
+            onPress={() => selecionarTipo('Motorista de carro')}
           >
             <Text style={[
               styles.tipoTexto,
               tipo === 'Motorista' && styles.tipoTextoSelecionado,
             ]}>
-              🚗 Motorista
+              🚗 Motorista de carro
             </Text>
           </TouchableOpacity>
         </View>
@@ -333,6 +342,15 @@ export default function App() {
           onChangeText={setPlaca}
           placeholder="ABC1D23"
           referencia={placaRef}
+        />
+
+        <Campo
+          titulo="Criar senha"
+          valor={senha}
+          onChangeText={setSenha}
+          placeholder="Mínimo de 6 caracteres"
+          referencia={senhaRef}
+          senha
         />
 
         <Botao titulo="FINALIZAR CADASTRO" onPress={cadastrar} />
@@ -676,15 +694,20 @@ const styles = StyleSheet.create({
     marginBottom: 35,
   },
   simboloLogo: {
-    width: 85,
-    height: 85,
-    borderRadius: 24,
-    borderWidth: 3,
-    borderColor: '#A6FF00',
+    width: 104,
+    height: 104,
+    borderRadius: 30,
+    borderWidth: 2,
+    borderColor: '#C5FF52',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 12,
     backgroundColor: '#101820',
+    shadowColor: '#A6FF00',
+    shadowOpacity: 0.45,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 0 },
+    elevation: 12,
   },
   simboloTexto: {
     color: '#A6FF00',
@@ -732,11 +755,18 @@ const styles = StyleSheet.create({
   },
   botao: {
     backgroundColor: '#A6FF00',
-    borderRadius: 12,
-    paddingVertical: 17,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#D7FF8A',
+    paddingVertical: 18,
     alignItems: 'center',
     marginTop: 12,
     marginBottom: 5,
+    shadowColor: '#A6FF00',
+    shadowOpacity: 0.22,
+    shadowRadius: 9,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 7,
   },
   botaoSecundario: {
     backgroundColor: 'transparent',
@@ -751,6 +781,30 @@ const styles = StyleSheet.create({
   },
   textoBotaoSecundario: {
     color: '#A6FF00',
+  },
+  linhaRadar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 18,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#29451A',
+    backgroundColor: '#0D160D',
+  },
+  pontoRadar: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+    backgroundColor: '#A6FF00',
+    marginRight: 8,
+  },
+  radarTexto: {
+    color: '#C7E9A1',
+    fontSize: 8,
+    fontWeight: '900',
+    letterSpacing: 1,
   },
   rodape: {
     color: '#687482',
