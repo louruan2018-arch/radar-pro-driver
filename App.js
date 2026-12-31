@@ -1,525 +1,1027 @@
 
 import React, { useState, useRef } from 'react';
 import {
-  View, Text, TextInput, TouchableOpacity, ScrollView,
-  StatusBar, StyleSheet, Alert, KeyboardAvoidingView,
-  Platform, Keyboard
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 
-const VERDE = '#39F500';
+// ==========================================
+// COMPONENTES FIXOS — FORA DA FUNÇÃO APP
+// ==========================================
 
-function Botao({ titulo, acao, destaque, pequeno }) {
+function Botao({ titulo, onPress, secundario = false }) {
   return (
     <TouchableOpacity
-      style={[
-        styles.botao,
-        destaque && styles.botaoVerde,
-        pequeno && styles.botaoPequeno
-      ]}
-      onPress={acao}
+      style={[styles.botao, secundario && styles.botaoSecundario]}
+      onPress={onPress}
       activeOpacity={0.8}
     >
-      <Text style={[styles.botaoTexto, destaque && styles.textoPreto]}>
+      <Text style={[
+        styles.textoBotao,
+        secundario && styles.textoBotaoSecundario
+      ]}>
         {titulo}
       </Text>
     </TouchableOpacity>
   );
 }
 
-function Campo({ titulo, valor, mudar, dica, teclado, referencia, proximo }) {
+function Campo({
+  titulo,
+  valor,
+  onChangeText,
+  placeholder,
+  teclado = 'default',
+  referencia,
+  proximaReferencia,
+  senha = false,
+}) {
   return (
-    <View style={styles.campo}>
-      <Text style={styles.label}>{titulo}</Text>
+    <View style={styles.campoContainer}>
+      <Text style={styles.rotulo}>{titulo}</Text>
       <TextInput
         ref={referencia}
         style={styles.input}
         value={valor}
-        onChangeText={mudar}
-        placeholder={dica}
-        placeholderTextColor="#778392"
-        keyboardType={teclado || 'default'}
+        onChangeText={onChangeText}
+        placeholder={placeholder}
+        placeholderTextColor="#777"
+        keyboardType={teclado}
+        secureTextEntry={senha}
+        autoCapitalize="none"
         autoCorrect={false}
         blurOnSubmit={false}
-        returnKeyType={proximo ? 'next' : 'done'}
-        onSubmitEditing={() => proximo?.current?.focus()}
+        returnKeyType={proximaReferencia ? 'next' : 'done'}
+        onSubmitEditing={() => {
+          if (proximaReferencia?.current) {
+            proximaReferencia.current.focus();
+          }
+        }}
       />
     </View>
   );
 }
 
-function Cabecalho({ voltar }) {
+function Cabecalho({ voltar, titulo = 'RADAR PRO DRIVER' }) {
   return (
     <View style={styles.cabecalho}>
-      {voltar && (
+      {voltar ? (
         <TouchableOpacity onPress={voltar} style={styles.voltar}>
-          <Text style={styles.voltarTexto}>‹ VOLTAR</Text>
+          <Text style={styles.voltarTexto}>‹ Voltar</Text>
         </TouchableOpacity>
-      )}
-      <Text style={styles.logo}>RADAR <Text style={{color: VERDE}}>PRO</Text></Text>
-      <Text style={styles.subLogo}>DRIVER</Text>
+      ) : null}
+      <Text style={styles.logoPequeno}>{titulo}</Text>
     </View>
   );
 }
 
 function Titulo({ texto, descricao }) {
   return (
-    <View style={{marginBottom: 18}}>
+    <View style={styles.tituloContainer}>
       <Text style={styles.titulo}>{texto}</Text>
       {!!descricao && <Text style={styles.descricao}>{descricao}</Text>}
     </View>
   );
 }
 
+// ==========================================
+// APLICATIVO
+// ==========================================
+
 export default function App() {
   const [tela, setTela] = useState('inicio');
   const [tipo, setTipo] = useState('Motoboy');
+
   const [nome, setNome] = useState('');
   const [telefone, setTelefone] = useState('');
-  const [cidade, setCidade] = useState('Porto Seguro');
+  const [cidade, setCidade] = useState('');
   const [veiculo, setVeiculo] = useState('');
   const [placa, setPlaca] = useState('');
-  const [usuario, setUsuario] = useState('');
-  const [filtro, setFiltro] = useState('Todas');
+  const [senha, setSenha] = useState('');
 
+  const [filtro, setFiltro] = useState('Todas');
+  const [oportunidades] = useState([
+    {
+      id: 1,
+      tipo: 'Entrega',
+      titulo: 'Entrega disponível',
+      descricao: 'Oportunidade demonstrativa de entrega.',
+      valor: 'R$ 18,00',
+      distancia: '3,5 km',
+    },
+    {
+      id: 2,
+      tipo: 'Corrida',
+      titulo: 'Corrida disponível',
+      descricao: 'Oportunidade demonstrativa de transporte.',
+      valor: 'R$ 24,00',
+      distancia: '6 km',
+    },
+    {
+      id: 3,
+      tipo: 'Entrega',
+      titulo: 'Nova entrega',
+      descricao: 'Oportunidade demonstrativa na região.',
+      valor: 'R$ 15,00',
+      distancia: '2 km',
+    },
+  ]);
+
+  const nomeRef = useRef(null);
   const telefoneRef = useRef(null);
   const cidadeRef = useRef(null);
   const veiculoRef = useRef(null);
   const placaRef = useRef(null);
+  const senhaRef = useRef(null);
+
+  function limparTeclado() {
+    // Não é chamado durante a digitação.
+  }
 
   function cadastrar() {
-    Keyboard.dismiss();
-
-    if (!nome.trim() || !telefone.trim() || !veiculo.trim()) {
-      Alert.alert('Atenção', 'Preencha nome, telefone e veículo.');
+    if (!nome.trim() || !telefone.trim() || !cidade.trim()) {
+      Alert.alert(
+        'Atenção',
+        'Preencha nome, telefone e cidade para continuar.'
+      );
       return;
     }
 
-    if (telefone.replace(/\D/g, '').length < 10) {
-      Alert.alert('Telefone inválido', 'Confira o número informado.');
-      return;
-    }
-
-    setUsuario(nome.trim());
     Alert.alert(
-      'Cadastro preenchido!',
-      'Seu perfil está pronto para demonstração. O cadastro ainda não é enviado para um servidor.',
-      [{text: 'Abrir painel', onPress: () => setTela('painel')}]
+      'Cadastro demonstrativo',
+      'Seus dados foram preenchidos nesta demonstração. Ainda não existe cadastro em servidor.',
+      [
+        {
+          text: 'Continuar',
+          onPress: () => setTela('painel'),
+        },
+      ]
     );
   }
 
   function entrar() {
-    Keyboard.dismiss();
-
-    if (telefone.replace(/\D/g, '').length < 10) {
-      Alert.alert('Atenção', 'Informe um telefone válido.');
+    if (!telefone.trim()) {
+      Alert.alert('Atenção', 'Digite seu telefone.');
       return;
     }
 
-    setUsuario(nome.trim() || 'Profissional');
     Alert.alert(
-      'Modo demonstração',
-      'O acesso real será conectado em uma próxima etapa.',
-      [{text: 'Continuar', onPress: () => setTela('painel')}]
+      'Acesso demonstrativo',
+      'Esta é uma demonstração. O aplicativo ainda não possui autenticação real.',
+      [
+        {
+          text: 'Continuar',
+          onPress: () => setTela('painel'),
+        },
+      ]
     );
   }
 
-  function sair() {
-    Alert.alert('Sair da conta', 'Deseja voltar à tela inicial?', [
-      {text: 'Cancelar', style: 'cancel'},
-      {text: 'Sair', onPress: () => setTela('inicio')}
-    ]);
+  function salvarPerfil() {
+    Alert.alert(
+      'Perfil atualizado',
+      'As alterações foram aplicadas nesta demonstração. Elas não ficam salvas permanentemente.',
+      [{ text: 'OK', onPress: () => setTela('painel') }]
+    );
   }
+
+  function selecionarTipo(novoTipo) {
+    setTipo(novoTipo);
+  }
+
+  // ========================================
+  // TELA INICIAL
+  // ========================================
 
   function Inicio() {
     return (
-      <View>
-        <Cabecalho />
-        <View style={styles.hero}>
-          <Text style={styles.selo}>MOBILIDADE INTELIGENTE</Text>
-          <Text style={styles.tituloGrande}>
-            Sua próxima oportunidade começa aqui.
+      <View style={styles.conteudo}>
+        <View style={styles.logoArea}>
+          <View style={styles.simboloLogo}>
+            <Text style={styles.simboloTexto}>R</Text>
+          </View>
+          <Text style={styles.logoGrande}>RADAR</Text>
+          <Text style={styles.logoSubtitulo}>PRO DRIVER</Text>
+          <Text style={styles.fraseLogo}>
+            SUA ROTA. SUA FORÇA. SUA CONQUISTA.
           </Text>
-          <Text style={styles.descricao}>
-            Uma plataforma criada para profissionais de transporte e entregas.
-          </Text>
-          <Botao titulo="CRIAR MINHA CONTA" destaque
-            acao={() => setTela('cadastro')} />
-          <Botao titulo="JÁ TENHO CADASTRO"
-            acao={() => setTela('login')} />
         </View>
 
-        <Text style={styles.secao}>FEITO PARA QUEM ESTÁ NA RUA</Text>
-        <View style={styles.card}>
-          <Text style={styles.icone}>🏍️</Text>
-          <Text style={styles.cardTitulo}>Motoboys</Text>
-          <Text style={styles.descricao}>Oportunidades de entregas.</Text>
-        </View>
-        <View style={styles.card}>
-          <Text style={styles.icone}>🚘</Text>
-          <Text style={styles.cardTitulo}>Motoristas</Text>
-          <Text style={styles.descricao}>Oportunidades de transporte.</Text>
+        <View style={styles.cardBoasVindas}>
+          <Text style={styles.cardTitulo}>
+            Bem-vindo ao Radar Pro Driver
+          </Text>
+          <Text style={styles.cardDescricao}>
+            Uma plataforma pensada para motoboys entregadores e motoristas.
+          </Text>
         </View>
 
-        <View style={styles.card}>
-          <Text style={styles.cardTitulo}>📍 Nossa região inicial</Text>
-          <Text style={styles.descricao}>Porto Seguro e região - Bahia.</Text>
-        </View>
+        <Botao
+          titulo="CRIAR MINHA CONTA"
+          onPress={() => setTela('cadastro')}
+        />
+
+        <Botao
+          titulo="JÁ TENHO CONTA"
+          secundario
+          onPress={() => setTela('login')}
+        />
+
+        <Text style={styles.rodape}>
+          MOBILIDADE • OPORTUNIDADE • CONEXÃO
+        </Text>
       </View>
     );
   }
+
+  // ========================================
+  // TELA DE CADASTRO
+  // ========================================
 
   function Cadastro() {
     return (
-      <View>
+      <View style={styles.conteudo}>
         <Cabecalho voltar={() => setTela('inicio')} />
-        <Titulo texto="Criar cadastro"
-          descricao="Preencha seus dados profissionais." />
 
-        <Text style={styles.label}>Tipo de profissional</Text>
-        <View style={styles.linha}>
-          <View style={styles.flex}>
-            <Botao titulo="MOTOBOY" destaque={tipo === 'Motoboy'}
-              acao={() => setTipo('Motoboy')} />
-          </View>
-          <View style={styles.flex}>
-            <Botao titulo="MOTORISTA" destaque={tipo === 'Motorista'}
-              acao={() => setTipo('Motorista')} />
-          </View>
+        <Titulo
+          texto="Criar cadastro"
+          descricao="Informe seus dados para começar."
+        />
+
+        <Text style={styles.rotulo}>ESCOLHA SEU PERFIL</Text>
+
+        <View style={styles.linhaTipos}>
+          <TouchableOpacity
+            style={[
+              styles.tipoBotao,
+              tipo === 'Motoboy' && styles.tipoSelecionado,
+            ]}
+            onPress={() => selecionarTipo('Motoboy')}
+          >
+            <Text style={[
+              styles.tipoTexto,
+              tipo === 'Motoboy' && styles.tipoTextoSelecionado,
+            ]}>
+              🏍️ Motoboy
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[
+              styles.tipoBotao,
+              tipo === 'Motorista' && styles.tipoSelecionado,
+            ]}
+            onPress={() => selecionarTipo('Motorista')}
+          >
+            <Text style={[
+              styles.tipoTexto,
+              tipo === 'Motorista' && styles.tipoTextoSelecionado,
+            ]}>
+              🚗 Motorista
+            </Text>
+          </TouchableOpacity>
         </View>
 
-        <Campo titulo="Nome completo" valor={nome} mudar={setNome}
-          dica="Digite seu nome" referencia={undefined}
-          proximo={telefoneRef} />
-        <Campo titulo="Telefone / WhatsApp" valor={telefone}
-          mudar={setTelefone} dica="(73) 99999-9999"
-          teclado="phone-pad" referencia={telefoneRef}
-          proximo={cidadeRef} />
-        <Campo titulo="Cidade" valor={cidade} mudar={setCidade}
-          dica="Sua cidade" referencia={cidadeRef}
-          proximo={veiculoRef} />
-        <Campo titulo="Veículo" valor={veiculo} mudar={setVeiculo}
-          dica="Ex.: Honda CG ou carro" referencia={veiculoRef}
-          proximo={placaRef} />
-        <Campo titulo="Placa" valor={placa} mudar={setPlaca}
-          dica="ABC1D23" referencia={placaRef} />
+        <Campo
+          titulo="Nome completo"
+          valor={nome}
+          onChangeText={setNome}
+          placeholder="Digite seu nome"
+          referencia={nomeRef}
+          proximaReferencia={telefoneRef}
+        />
 
-        <Botao titulo="FINALIZAR CADASTRO" destaque acao={cadastrar} />
-        <Botao titulo="VOLTAR" acao={() => setTela('inicio')} />
+        <Campo
+          titulo="Telefone"
+          valor={telefone}
+          onChangeText={setTelefone}
+          placeholder="(00) 00000-0000"
+          teclado="phone-pad"
+          referencia={telefoneRef}
+          proximaReferencia={cidadeRef}
+        />
+
+        <Campo
+          titulo="Cidade"
+          valor={cidade}
+          onChangeText={setCidade}
+          placeholder="Sua cidade"
+          referencia={cidadeRef}
+          proximaReferencia={veiculoRef}
+        />
+
+        <Campo
+          titulo="Veículo"
+          valor={veiculo}
+          onChangeText={setVeiculo}
+          placeholder="Modelo do veículo"
+          referencia={veiculoRef}
+          proximaReferencia={placaRef}
+        />
+
+        <Campo
+          titulo="Placa"
+          valor={placa}
+          onChangeText={setPlaca}
+          placeholder="ABC1D23"
+          referencia={placaRef}
+        />
+
+        <Botao titulo="FINALIZAR CADASTRO" onPress={cadastrar} />
+
+        <TouchableOpacity onPress={() => setTela('login')}>
+          <Text style={styles.linkTexto}>
+            Já possui conta? Entrar
+          </Text>
+        </TouchableOpacity>
       </View>
     );
   }
+
+  // ========================================
+  // TELA DE LOGIN
+  // ========================================
 
   function Login() {
     return (
-      <View>
+      <View style={styles.conteudo}>
         <Cabecalho voltar={() => setTela('inicio')} />
-        <Titulo texto="Bem-vindo de volta!"
-          descricao="Acesse sua área profissional." />
-        <Campo titulo="Telefone" valor={telefone}
-          mudar={setTelefone} dica="Seu telefone" teclado="phone-pad" />
-        <Botao titulo="ENTRAR" destaque acao={entrar} />
-        <Botao titulo="CRIAR CONTA"
-          acao={() => setTela('cadastro')} />
+
+        <Titulo
+          texto="Acessar conta"
+          descricao="Entre para continuar."
+        />
+
+        <Campo
+          titulo="Telefone"
+          valor={telefone}
+          onChangeText={setTelefone}
+          placeholder="Digite seu telefone"
+          teclado="phone-pad"
+          referencia={telefoneRef}
+          proximaReferencia={senhaRef}
+        />
+
+        <Campo
+          titulo="Senha"
+          valor={senha}
+          onChangeText={setSenha}
+          placeholder="Digite sua senha"
+          referencia={senhaRef}
+          senha
+        />
+
+        <Botao titulo="ENTRAR" onPress={entrar} />
+
+        <TouchableOpacity onPress={() => setTela('cadastro')}>
+          <Text style={styles.linkTexto}>
+            Ainda não tem cadastro? Criar conta
+          </Text>
+        </TouchableOpacity>
       </View>
     );
   }
 
-  function Perfil() {
-    return (
-      <View>
-        <Cabecalho voltar={() => setTela('painel')} />
-        <Titulo texto="Meu perfil"
-          descricao="Confira e atualize seus dados." />
-        <Text style={styles.selo}>DADOS PROFISSIONAIS</Text>
-
-        <Campo titulo="Nome completo" valor={nome}
-          mudar={setNome} dica="Seu nome" />
-        <Campo titulo="Telefone" valor={telefone}
-          mudar={setTelefone} dica="Seu telefone" teclado="phone-pad" />
-        <Campo titulo="Cidade" valor={cidade}
-          mudar={setCidade} dica="Sua cidade" />
-        <Campo titulo="Veículo" valor={veiculo}
-          mudar={setVeiculo} dica="Seu veículo" />
-        <Campo titulo="Placa" valor={placa}
-          mudar={setPlaca} dica="Placa" />
-
-        <Botao titulo="SALVAR ALTERAÇÕES" destaque
-          acao={() => {
-            Keyboard.dismiss();
-            setUsuario(nome);
-            Alert.alert('Perfil atualizado',
-              'Alterações mantidas nesta demonstração.');
-            setTela('painel');
-          }} />
-      </View>
-    );
-  }
+  // ========================================
+  // PAINEL PRINCIPAL
+  // ========================================
 
   function Painel() {
+    const lista = oportunidades.filter((item) => {
+      if (filtro === 'Todas') return true;
+      if (filtro === 'Entregas') return item.tipo === 'Entrega';
+      if (filtro === 'Corridas') return item.tipo === 'Corrida';
+      return true;
+    });
+
     return (
-      <View>
-        <Cabecalho />
-        <Text style={styles.selo}>ÁREA DO PROFISSIONAL</Text>
-        <Titulo texto={`Olá, ${usuario || 'Profissional'}!`}
-          descricao={`${tipo} • ${cidade || 'Sua região'}`} />
-
-        <View style={styles.status}>
-          <Text style={styles.statusTexto}>● MODO DE DEMONSTRAÇÃO</Text>
-        </View>
-
-        <View style={styles.resumo}>
-          <View style={styles.resumoItem}>
-            <Text style={styles.numero}>02</Text>
-            <Text style={styles.resumoTexto}>Exemplos</Text>
+      <View style={styles.conteudo}>
+        <View style={styles.painelTopo}>
+          <View>
+            <Text style={styles.bemVindo}>Olá, {nome || 'Motorista'}!</Text>
+            <Text style={styles.tipoProfissional}>
+              {tipo} • {cidade || 'Sua região'}
+            </Text>
           </View>
-          <View style={styles.resumoItem}>
-            <Text style={styles.numero}>01</Text>
-            <Text style={styles.resumoTexto}>Região inicial</Text>
+
+          <View style={styles.statusOnline}>
+            <View style={styles.bolinhaOnline} />
+            <Text style={styles.statusTexto}>DEMO</Text>
           </View>
         </View>
 
-        <Text style={styles.secao}>OPORTUNIDADES</Text>
-        <View style={styles.linha}>
-          {['Todas', 'Entregas', 'Corridas'].map(item => (
+        <View style={styles.cardDestaque}>
+          <Text style={styles.destaquePequeno}>RADAR PRO DRIVER</Text>
+          <Text style={styles.destaqueTitulo}>
+            Sua próxima oportunidade começa aqui.
+          </Text>
+          <Text style={styles.destaqueDescricao}>
+            Painel de demonstração para profissionais.
+          </Text>
+        </View>
+
+        <Text style={styles.secaoTitulo}>Oportunidades</Text>
+
+        <View style={styles.filtros}>
+          {['Todas', 'Entregas', 'Corridas'].map((item) => (
             <TouchableOpacity
               key={item}
               onPress={() => setFiltro(item)}
-              style={[styles.filtro, filtro === item && styles.filtroAtivo]}
+              style={[
+                styles.filtroBotao,
+                filtro === item && styles.filtroSelecionado,
+              ]}
             >
               <Text style={[
                 styles.filtroTexto,
-                filtro === item && styles.filtroTextoAtivo
-              ]}>{item}</Text>
+                filtro === item && styles.filtroTextoSelecionado,
+              ]}>
+                {item}
+              </Text>
             </TouchableOpacity>
           ))}
         </View>
 
-        {(filtro === 'Todas' || filtro === 'Entregas') && (
-          <View style={styles.card}>
-            <Text style={styles.cardTitulo}>🏍️ Entrega demonstrativa</Text>
-            <Text style={styles.descricao}>Porto Seguro - Centro</Text>
-            <Text style={styles.aviso}>DADOS ILUSTRATIVOS</Text>
-          </View>
+        {lista.length === 0 ? (
+          <Text style={styles.vazio}>
+            Nenhuma oportunidade nesta categoria.
+          </Text>
+        ) : (
+          lista.map((item) => (
+            <View key={item.id} style={styles.cardOportunidade}>
+              <View style={styles.oportunidadeTopo}>
+                <Text style={styles.oportunidadeTipo}>
+                  {item.tipo.toUpperCase()}
+                </Text>
+                <Text style={styles.oportunidadeValor}>
+                  {item.valor}
+                </Text>
+              </View>
+
+              <Text style={styles.oportunidadeTitulo}>
+                {item.titulo}
+              </Text>
+              <Text style={styles.oportunidadeDescricao}>
+                {item.descricao}
+              </Text>
+              <Text style={styles.distancia}>
+                Distância ilustrativa: {item.distancia}
+              </Text>
+
+              <Text style={styles.avisoDemo}>
+                EXEMPLO — NÃO É UMA OFERTA REAL
+              </Text>
+            </View>
+          ))
         )}
 
-        {(filtro === 'Todas' || filtro === 'Corridas') && (
-          <View style={styles.card}>
-            <Text style={styles.cardTitulo}>🚘 Corrida demonstrativa</Text>
-            <Text style={styles.descricao}>Porto Seguro - região central</Text>
-            <Text style={styles.aviso}>DADOS ILUSTRATIVOS</Text>
-          </View>
-        )}
+        <View style={styles.menuInferior}>
+          <TouchableOpacity onPress={() => setTela('painel')}>
+            <Text style={styles.menuItemAtivo}>Início</Text>
+          </TouchableOpacity>
 
-        <Text style={styles.secao}>MINHA CONTA</Text>
-        <Botao titulo="👤 MEU PERFIL" acao={() => setTela('perfil')} />
-        <Botao titulo="📋 HISTÓRICO" acao={() => setTela('historico')} />
-        <Botao titulo="SAIR" acao={sair} />
+          <TouchableOpacity onPress={() => setTela('perfil')}>
+            <Text style={styles.menuItem}>Perfil</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity onPress={() => setTela('historico')}>
+            <Text style={styles.menuItem}>Histórico</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity onPress={() => setTela('inicio')}>
+            <Text style={styles.menuItem}>Sair</Text>
+          </TouchableOpacity>
+        </View>
       </View>
     );
   }
 
-  function Historico() {
+  // ========================================
+  // TELA DE PERFIL
+  // ========================================
+
+  function Perfil() {
     return (
-      <View>
+      <View style={styles.conteudo}>
         <Cabecalho voltar={() => setTela('painel')} />
-        <Titulo texto="Meu histórico"
-          descricao="Acompanhe suas atividades na plataforma." />
-        <View style={styles.card}>
-          <Text style={styles.cardTitulo}>📋 Atividades</Text>
-          <Text style={styles.descricao}>
-            Ainda não existem atividades registradas.
-          </Text>
-          <Text style={styles.aviso}>ÁREA DEMONSTRATIVA</Text>
-        </View>
-        <Botao titulo="VOLTAR AO PAINEL"
-          destaque acao={() => setTela('painel')} />
+
+        <Titulo
+          texto="Meu perfil"
+          descricao="Confira e atualize seus dados."
+        />
+
+        <Campo
+          titulo="Nome completo"
+          valor={nome}
+          onChangeText={setNome}
+          placeholder="Seu nome"
+          referencia={nomeRef}
+          proximaReferencia={telefoneRef}
+        />
+
+        <Campo
+          titulo="Telefone"
+          valor={telefone}
+          onChangeText={setTelefone}
+          placeholder="Seu telefone"
+          teclado="phone-pad"
+          referencia={telefoneRef}
+          proximaReferencia={cidadeRef}
+        />
+
+        <Campo
+          titulo="Cidade"
+          valor={cidade}
+          onChangeText={setCidade}
+          placeholder="Sua cidade"
+          referencia={cidadeRef}
+          proximaReferencia={veiculoRef}
+        />
+
+        <Campo
+          titulo="Veículo"
+          valor={veiculo}
+          onChangeText={setVeiculo}
+          placeholder="Seu veículo"
+          referencia={veiculoRef}
+          proximaReferencia={placaRef}
+        />
+
+        <Campo
+          titulo="Placa"
+          valor={placa}
+          onChangeText={setPlaca}
+          placeholder="Placa"
+          referencia={placaRef}
+        />
+
+        <Botao titulo="SALVAR ALTERAÇÕES" onPress={salvarPerfil} />
+
+        <Botao
+          titulo="VOLTAR AO PAINEL"
+          secundario
+          onPress={() => setTela('painel')}
+        />
       </View>
     );
+  }
+
+  // ========================================
+  // TELA DE HISTÓRICO
+  // ========================================
+
+  function Historico() {
+    return (
+      <View style={styles.conteudo}>
+        <Cabecalho voltar={() => setTela('painel')} />
+
+        <Titulo
+          texto="Meu histórico"
+          descricao="Acompanhe suas atividades."
+        />
+
+        <View style={styles.cardHistorico}>
+          <Text style={styles.historicoTitulo}>
+            Ainda não há atividades
+          </Text>
+          <Text style={styles.historicoDescricao}>
+            O histórico será preenchido quando as funções reais de serviços
+            estiverem conectadas.
+          </Text>
+        </View>
+
+        <Botao
+          titulo="VOLTAR AO PAINEL"
+          onPress={() => setTela('painel')}
+        />
+      </View>
+    );
+  }
+
+  // ========================================
+  // RENDERIZAÇÃO
+  // IMPORTANTE: CHAMADAS DIRETAS DAS FUNÇÕES
+  // NÃO USAR <Cadastro />, <Login /> ETC.
+  // ========================================
+
+  function renderizarTela() {
+    if (tela === 'inicio') return Inicio();
+    if (tela === 'cadastro') return Cadastro();
+    if (tela === 'login') return Login();
+    if (tela === 'painel') return Painel();
+    if (tela === 'perfil') return Perfil();
+    if (tela === 'historico') return Historico();
+    return Inicio();
   }
 
   return (
     <View style={styles.container}>
-      <StatusBar backgroundColor="#080D14" barStyle="light-content" />
+      <StatusBar
+        barStyle="light-content"
+        backgroundColor="#080B10"
+      />
+
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <ScrollView
-          contentContainerStyle={styles.conteudo}
+          style={styles.flex}
+          contentContainerStyle={styles.scrollConteudo}
           keyboardShouldPersistTaps="always"
           keyboardDismissMode="none"
           showsVerticalScrollIndicator={false}
+          automaticallyAdjustKeyboardInsets={false}
         >
-          {tela === 'inicio' && <Inicio />}
-          {tela === 'cadastro' && <Cadastro />}
-          {tela === 'login' && <Login />}
-          {tela === 'painel' && <Painel />}
-          {tela === 'perfil' && <Perfil />}
-          {tela === 'historico' && <Historico />}
-
-          <Text style={styles.rodape}>
-            RADAR PRO DRIVER • PORTO SEGURO - BA
-          </Text>
-          <Text style={styles.rodape}>VERSÃO 2.0 • DEMONSTRAÇÃO</Text>
+          {renderizarTela()}
         </ScrollView>
       </KeyboardAvoidingView>
     </View>
   );
 }
 
+// ==========================================
+// ESTILOS
+// ==========================================
+
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  container: { flex: 1, backgroundColor: '#080D14' },
-  conteudo: { padding: 22, paddingBottom: 45, flexGrow: 1 },
-  cabecalho: {
+  container: {
+    flex: 1,
+    backgroundColor: '#080B10',
+  },
+  flex: {
+    flex: 1,
+  },
+  scrollConteudo: {
+    flexGrow: 1,
+    paddingBottom: 35,
+  },
+  conteudo: {
+    flex: 1,
+    paddingHorizontal: 22,
+    paddingTop: 25,
+    paddingBottom: 25,
+  },
+  logoArea: {
     alignItems: 'center',
-    marginTop: 20,
-    marginBottom: 30
+    marginTop: 55,
+    marginBottom: 35,
   },
-  logo: {
+  simboloLogo: {
+    width: 85,
+    height: 85,
+    borderRadius: 24,
+    borderWidth: 3,
+    borderColor: '#A6FF00',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 12,
+    backgroundColor: '#101820',
+  },
+  simboloTexto: {
+    color: '#A6FF00',
+    fontSize: 58,
+    fontWeight: '900',
+    fontStyle: 'italic',
+  },
+  logoGrande: {
     color: '#FFFFFF',
-    fontSize: 34,
+    fontSize: 38,
     fontWeight: '900',
-    letterSpacing: 2
+    letterSpacing: 3,
   },
-  subLogo: {
-    color: VERDE,
-    fontSize: 19,
+  logoSubtitulo: {
+    color: '#A6FF00',
+    fontSize: 20,
     fontWeight: '900',
-    letterSpacing: 8
+    letterSpacing: 7,
   },
-  voltar: {
-    alignSelf: 'flex-start',
-    marginBottom: 18,
-    padding: 8
-  },
-  voltarTexto: { color: VERDE, fontWeight: '900' },
-  hero: {
-    backgroundColor: '#111C29',
-    padding: 22,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: '#263849'
-  },
-  selo: {
-    color: VERDE,
-    fontSize: 12,
-    fontWeight: '900',
+  fraseLogo: {
+    color: '#9CA3AF',
+    fontSize: 10,
     letterSpacing: 2,
-    marginBottom: 12
+    marginTop: 13,
+    textAlign: 'center',
   },
-  titulo: {
-    color: '#FFFFFF',
-    fontSize: 27,
-    fontWeight: '900',
-    marginBottom: 10
-  },
-  tituloGrande: {
-    color: '#FFFFFF',
-    fontSize: 29,
-    fontWeight: '900',
-    marginBottom: 12
-  },
-  descricao: {
-    color: '#B7C1CD',
-    fontSize: 15,
-    lineHeight: 23,
-    marginBottom: 13
-  },
-  botao: {
-    backgroundColor: '#172332',
-    borderRadius: 11,
-    padding: 16,
-    alignItems: 'center',
-    marginTop: 12,
+  cardBoasVindas: {
+    backgroundColor: '#111923',
     borderWidth: 1,
-    borderColor: '#34475B'
-  },
-  botaoVerde: { backgroundColor: VERDE, borderColor: VERDE },
-  botaoPequeno: { padding: 10 },
-  botaoTexto: { color: '#FFFFFF', fontWeight: '900', fontSize: 14 },
-  textoPreto: { color: '#071006' },
-  secao: {
-    color: VERDE,
-    fontWeight: '900',
-    fontSize: 16,
-    marginTop: 28,
-    marginBottom: 12
-  },
-  card: {
-    backgroundColor: '#111C29',
-    borderRadius: 15,
-    padding: 18,
-    marginBottom: 13,
-    borderWidth: 1,
-    borderColor: '#263849'
+    borderColor: '#263442',
+    borderRadius: 16,
+    padding: 20,
+    marginBottom: 25,
   },
   cardTitulo: {
     color: '#FFFFFF',
-    fontSize: 18,
-    fontWeight: '900',
-    marginBottom: 8
+    fontSize: 19,
+    fontWeight: 'bold',
+    marginBottom: 9,
   },
-  icone: { fontSize: 30, marginBottom: 8 },
-  campo: { marginTop: 15 },
-  label: {
-    color: '#FFFFFF',
-    fontWeight: '700',
-    marginBottom: 8
+  cardDescricao: {
+    color: '#AAB4C0',
+    fontSize: 14,
+    lineHeight: 22,
   },
-  input: {
-    backgroundColor: '#111C29',
-    color: '#FFFFFF',
-    borderRadius: 10,
-    padding: 15,
+  botao: {
+    backgroundColor: '#A6FF00',
+    borderRadius: 12,
+    paddingVertical: 17,
+    alignItems: 'center',
+    marginTop: 12,
+    marginBottom: 5,
+  },
+  botaoSecundario: {
+    backgroundColor: 'transparent',
     borderWidth: 1,
-    borderColor: '#34475B',
-    fontSize: 16
+    borderColor: '#A6FF00',
   },
-  linha: { flexDirection: 'row', gap: 8 },
-  flex: { flex: 1 },
-  status: {
-    backgroundColor: '#25351E',
-    borderRadius: 10,
-    padding: 14,
-    marginVertical: 15
-  },
-  statusTexto: { color: VERDE, fontWeight: '900', fontSize: 12 },
-  aviso: {
-    color: '#FFC928',
-    fontSize: 11,
+  textoBotao: {
+    color: '#101510',
+    fontSize: 14,
     fontWeight: '900',
-    marginTop: 8
+    letterSpacing: 1,
   },
-  resumo: {
-    flexDirection: 'row',
-    gap: 12,
-    marginVertical: 12
+  textoBotaoSecundario: {
+    color: '#A6FF00',
   },
-  resumoItem: {
-    flex: 1,
-    backgroundColor: '#111C29',
-    borderRadius: 14,
-    padding: 16,
-    alignItems: 'center'
-  },
-  numero: { color: VERDE, fontSize: 26, fontWeight: '900' },
-  resumoTexto: { color: '#B7C1CD', marginTop: 5 },
-  filtro: {
-    flex: 1,
-    padding: 10,
-    borderRadius: 9,
-    backgroundColor: '#172332',
-    alignItems: 'center'
-  },
-  filtroAtivo: { backgroundColor: VERDE },
-  filtroTexto: { color: '#FFFFFF', fontWeight: '700', fontSize: 12 },
-  filtroTextoAtivo: { color: '#071006' },
   rodape: {
-    color: '#657487',
+    color: '#687482',
     textAlign: 'center',
     fontSize: 10,
+    letterSpacing: 1.5,
+    marginTop: 35,
+  },
+  cabecalho: {
+    minHeight: 45,
+    justifyContent: 'center',
+    marginBottom: 25,
+  },
+  voltar: {
+    marginBottom: 12,
+  },
+  voltarTexto: {
+    color: '#A6FF00',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  logoPequeno: {
+    color: '#FFFFFF',
+    fontSize: 17,
+    fontWeight: '900',
+    letterSpacing: 2,
+  },
+  tituloContainer: {
+    marginBottom: 25,
+  },
+  titulo: {
+    color: '#FFFFFF',
+    fontSize: 28,
+    fontWeight: '900',
+    marginBottom: 7,
+  },
+  descricao: {
+    color: '#9CA3AF',
+    fontSize: 14,
+  },
+  rotulo: {
+    color: '#A6FF00',
+    fontSize: 12,
+    fontWeight: 'bold',
+    marginBottom: 9,
+    letterSpacing: 1,
+  },
+  campoContainer: {
+    marginBottom: 17,
+  },
+  input: {
+    backgroundColor: '#111923',
+    borderWidth: 1,
+    borderColor: '#293747',
+    borderRadius: 10,
+    color: '#FFFFFF',
+    fontSize: 16,
+    paddingHorizontal: 15,
+    paddingVertical: 14,
+    minHeight: 52,
+  },
+  linhaTipos: {
+    flexDirection: 'row',
+    gap: 10,
+    marginBottom: 22,
+  },
+  tipoBotao: {
+    flex: 1,
+    paddingVertical: 15,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#293747',
+    backgroundColor: '#111923',
+    alignItems: 'center',
+  },
+  tipoSelecionado: {
+    borderColor: '#A6FF00',
+    backgroundColor: '#1B2A12',
+  },
+  tipoTexto: {
+    color: '#AAB4C0',
+    fontWeight: 'bold',
+    fontSize: 13,
+  },
+  tipoTextoSelecionado: {
+    color: '#A6FF00',
+  },
+  linkTexto: {
+    color: '#A6FF00',
+    textAlign: 'center',
+    marginTop: 22,
+    fontSize: 14,
+    fontWeight: 'bold',
+  },
+  painelTopo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 22,
+  },
+  bemVindo: {
+    color: '#FFFFFF',
+    fontSize: 22,
+    fontWeight: '900',
+  },
+  tipoProfissional: {
+    color: '#A6FF00',
+    marginTop: 5,
+    fontSize: 13,
+  },
+  statusOnline: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#17251A',
+    borderRadius: 20,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+  },
+  bolinhaOnline: {
+    width: 8,
+    height: 8,
+    borderRadius: 5,
+    backgroundColor: '#A6FF00',
+    marginRight: 6,
+  },
+  statusTexto: {
+    color: '#A6FF00',
+    fontWeight: 'bold',
+    fontSize: 10,
+  },
+  cardDestaque: {
+    backgroundColor: '#142019',
+    borderColor: '#527B20',
+    borderWidth: 1,
+    borderRadius: 16,
+    padding: 20,
+    marginBottom: 25,
+  },
+  destaquePequeno: {
+    color: '#A6FF00',
+    fontSize: 11,
+    fontWeight: 'bold',
+    letterSpacing: 2,
+  },
+  destaqueTitulo: {
+    color: '#FFFFFF',
+    fontSize: 22,
+    fontWeight: '900',
+    marginTop: 12,
+    lineHeight: 29,
+  },
+  destaqueDescricao: {
+    color: '#AAB4C0',
+    fontSize: 13,
+    marginTop: 10,
+  },
+  secaoTitulo: {
+    color: '#FFFFFF',
+    fontSize: 20,
+    fontWeight: '900',
+    marginBottom: 15,
+  },
+  filtros: {
+    flexDirection: 'row',
+    gap: 8,
+    marginBottom: 18,
+  },
+  filtroBotao: {
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#344252',
+    paddingVertical: 9,
+    paddingHorizontal: 15,
+  },
+  filtroSelecionado: {
+    backgroundColor: '#A6FF00',
+    borderColor: '#A6FF00',
+  },
+  filtroTexto: {
+    color: '#C3CBD4',
+    fontSize: 12,
+    fontWeight: 'bold',
+  },
+  filtroTextoSelecionado: {
+    color: '#101510',
+  },
+  cardOportunidade: {
+    backgroundColor: '#111923',
+    borderRadius: 13,
+    borderWidth: 1,
+    borderColor: '#293747',
+    padding: 17,
+    marginBottom: 13,
+  },
+  oportunidadeTopo: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  oportunidadeTipo: {
+    color: '#A6FF00',
+    fontSize: 11,
+    fontWeight: '900',
+  },
+  oportunidadeValor: {
+    color: '#A6FF00',
+    fontSize: 19,
+    fontWeight: '900',
+  },
+  oportunidadeTitulo: {
+    color: '#FFFFFF',
+    fontSize: 17,
+    fontWeight: 'bold',
+    marginTop: 12,
+  },
+  oportunidadeDescricao: {
+    color: '#AAB4C0',
+    fontSize: 13,
+    marginTop: 7,
+  },
+  distancia: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    marginTop: 12,
+  },
+  avisoDemo: {
+    color: '#E7B84B',
+    fontSize: 9,
+    fontWeight: 'bold',
+    marginTop: 13,
+  },
+  vazio: {
+    color: '#AAB4C0',
+    textAlign: 'center',
     marginTop: 25,
-    letterSpacing: 1
-  }
+  },
+  menuInferior: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    borderTopWidth: 1,
+    borderTopColor: '#293747',
+    marginTop: 25,
+    paddingTop: 20,
+  },
+  menuItem: {
+    color: '#AAB4C0',
+    fontSize: 12,
+    fontWeight: 'bold',
+  },
+  menuItemAtivo: {
+    color: '#A6FF00',
+    fontSize: 12,
+    fontWeight: '900',
+  },
+  cardHistorico: {
+    backgroundColor: '#111923',
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: '#293747',
+    padding: 22,
+    marginBottom: 20,
+  },
+  historicoTitulo: {
+    color: '#FFFFFF',
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginBottom: 10,
+  },
+  historicoDescricao: {
+    color: '#AAB4C0',
+    fontSize: 14,
+    lineHeight: 22,
+  },
 });
