@@ -317,6 +317,14 @@ export default function App() {
     return '+55' + digitos;
   }
 
+  // O telefone vira um identificador interno de login. Não é um e-mail real
+  // e não exige SMS, Twilio ou uma caixa de entrada.
+  function emailDeAcesso(valor) {
+    const telefoneAuth = telefoneInternacional(valor);
+    const digitos = telefoneAuth.replace(/\D/g, '');
+    return digitos + '@contas.radarprodriver.app';
+  }
+
   async function cadastrar() {
     if (!nome.trim() || !telefone.trim() || !cidade.trim() || !senha.trim()) {
       Alert.alert(
@@ -333,8 +341,9 @@ export default function App() {
 
     try {
       const telefoneAuth = telefoneInternacional(telefone);
+      const emailInterno = emailDeAcesso(telefone);
       const { data, error } = await supabase.auth.signUp({
-        phone: telefoneAuth,
+        email: emailInterno,
         password: senha,
         options: {
           data: {
@@ -349,8 +358,8 @@ export default function App() {
       if (error) throw error;
       if (!data.session) {
         Alert.alert(
-          'Confirmação de telefone ativada',
-          'O Supabase ainda está exigindo confirmação por SMS. Como você escolheu não usar SMS, precisamos desativar a confirmação de telefone nas configurações de autenticação antes de concluir o cadastro.'
+          'Confirmação de e-mail ativada',
+          'Para entrar sem SMS nem e-mail, é necessário desativar “Confirm email” nas configurações de autenticação do Supabase. O aplicativo usa um endereço interno automático, que não recebe mensagens.'
         );
         return;
       }
@@ -381,7 +390,7 @@ export default function App() {
 
     try {
       const { data, error } = await supabase.auth.signInWithPassword({
-        phone: telefoneInternacional(telefone),
+        email: emailDeAcesso(telefone),
         password: senha,
       });
       if (error) throw error;
