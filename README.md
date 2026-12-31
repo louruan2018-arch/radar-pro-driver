@@ -5,7 +5,9 @@ Aplicativo Android em React Native com Expo SDK 54.
 ## O que já existe no protótipo
 
 - Tela inicial e identidade visual em grafite com verde neon.
-- Cadastro e login integrados ao Supabase Auth por telefone e senha (a confirmação por SMS ainda precisa ser conferida nas configurações do projeto).
+- Cadastro e login com telefone e senha sem SMS: o app converte o telefone em um identificador interno de e-mail, usado apenas pelo Supabase Auth; não é uma caixa de e-mail real.
+- Para esse modo funcionar, o provedor Email deve permanecer habilitado no Supabase e a opção **Confirm email** deve ficar desativada. O provedor Phone pode permanecer desativado; não configure Twilio.
+- Como não há verificação por SMS, o app não comprova que o telefone pertence à pessoa que está se cadastrando. Isso é adequado apenas para testes iniciais; antes de uso público, é necessário adotar verificação de identidade/telefone e fluxo seguro de recuperação de conta.
 - Dois perfis profissionais: Motoboy e Motorista de carro.
 - Perfil editável, salvo no Supabase e mantido localmente para facilitar a abertura do app.
 - Painel consulta oportunidades abertas reais no Supabase, filtradas por perfil profissional.
@@ -18,8 +20,8 @@ Aplicativo Android em React Native com Expo SDK 54.
 
 ## Limitações atuais — ainda não é lançamento de produção
 
-- O cadastro e o login ainda precisam ser testados em um aparelho real com a configuração de confirmação de telefone do Supabase.
-- O app restaura a sessão salva do Supabase ao abrir, mas ainda falta validar o fluxo completo de recuperação e expiração de sessão.
+- O cadastro e o login sem SMS ainda precisam ser testados em um aparelho real; a opção **Confirm email** deve estar desativada no Supabase.
+- O app restaura a sessão salva do Supabase ao abrir; recuperação de senha não está disponível porque os identificadores internos não recebem e-mails.
 - Ainda não existe uma tela para clientes/publicadores criarem e administrarem oportunidades; o painel já consulta oportunidades abertas cadastradas no banco.
 - Não há pagamentos, chat, notificações de trabalho nem navegação curva a curva.
 - O GPS é consultado quando o usuário toca no botão; não existe rastreamento contínuo em segundo plano.
