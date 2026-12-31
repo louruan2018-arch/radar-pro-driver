@@ -5,9 +5,9 @@ Aplicativo Android em React Native com Expo SDK 54.
 ## O que já existe no protótipo
 
 - Tela inicial e identidade visual em grafite com verde neon.
-- Cadastro demonstrativo e acesso demonstrativo.
+- Cadastro e login integrados ao Supabase Auth por telefone e senha (a confirmação por SMS ainda precisa ser conferida nas configurações do projeto).
 - Dois perfis profissionais: Motoboy e Motorista de carro.
-- Perfil editável, com dados básicos salvos localmente no aparelho.
+- Perfil editável, salvo no Supabase e mantido localmente para facilitar a abertura do app.
 - Painel com oportunidades ilustrativas separadas por perfil.
 - Consulta de localização em primeiro plano, mediante permissão do usuário.
 - Consulta de condições atuais e previsão de três dias pelo serviço Open-Meteo.
@@ -16,8 +16,8 @@ Aplicativo Android em React Native com Expo SDK 54.
 
 ## Limitações atuais — ainda não é lançamento de produção
 
-- Cadastro e login ainda não são autenticados por servidor. Não use uma senha real ou reutilizada nesta demonstração.
-- Os dados de perfil ficam apenas no aparelho; não são sincronizados nem recuperáveis em outro dispositivo.
+- O cadastro e o login ainda precisam ser testados em um aparelho real com a configuração de confirmação de telefone do Supabase.
+- O app restaura a sessão salva do Supabase ao abrir, mas ainda falta validar o fluxo completo de recuperação e expiração de sessão.
 - As oportunidades são exemplos fixos, não serviços reais publicados por clientes.
 - O histórico ainda não registra serviços reais.
 - Não há pagamentos, chat, notificações de trabalho nem navegação curva a curva.
@@ -36,7 +36,7 @@ O projeto usa Expo Application Services (EAS). O workflow do GitHub Actions cham
 ## Próximas etapas antes de publicar
 
 1. Integrar ícone e arte da marca.
-2. Implementar backend seguro para contas, perfis e oportunidades.
+2. Concluir os testes do backend de contas e perfis; implementar publicação e busca real de oportunidades.
 3. Criar publicação e candidatura a serviços, com regras de segurança e prevenção a fraude.
 4. Implementar histórico persistente no servidor.
 5. Preparar política de privacidade, termos, suporte e exclusão de conta.
