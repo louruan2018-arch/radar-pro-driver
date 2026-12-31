@@ -1,5 +1,6 @@
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Location from 'expo-location';
 import {
   View,
@@ -126,6 +127,36 @@ export default function App() {
   const [previsao, setPrevisao] = useState(null);
   const [carregandoGPS, setCarregandoGPS] = useState(false);
   const [erroGPS, setErroGPS] = useState('');
+  const [perfilCarregado, setPerfilCarregado] = useState(false);
+
+  useEffect(() => {
+    async function carregarPerfilSalvo() {
+      try {
+        const salvo = await AsyncStorage.getItem('@radar_pro_driver/perfil');
+        if (salvo) {
+          const dados = JSON.parse(salvo);
+          setTipo(dados.tipo || 'Motoboy');
+          setNome(dados.nome || '');
+          setTelefone(dados.telefone || '');
+          setCidade(dados.cidade || '');
+          setVeiculo(dados.veiculo || '');
+          setPlaca(dados.placa || '');
+        }
+      } catch (erro) {
+        console.warn('Não foi possível carregar o perfil salvo.', erro);
+      } finally {
+        setPerfilCarregado(true);
+      }
+    }
+    carregarPerfilSalvo();
+  }, []);
+
+  useEffect(() => {
+    if (!perfilCarregado) return;
+    const dados = { tipo, nome, telefone, cidade, veiculo, placa };
+    AsyncStorage.setItem('@radar_pro_driver/perfil', JSON.stringify(dados))
+      .catch((erro) => console.warn('Não foi possível salvar o perfil.', erro));
+  }, [perfilCarregado, tipo, nome, telefone, cidade, veiculo, placa]);
   const [oportunidades] = useState([
     {
       id: 1,
@@ -208,12 +239,16 @@ export default function App() {
     );
   }
 
-  function salvarPerfil() {
-    Alert.alert(
-      'Perfil atualizado',
-      'As alterações foram aplicadas nesta demonstração. Elas não ficam salvas permanentemente.',
-      [{ text: 'OK', onPress: () => setTela('painel') }]
-    );
+  async function salvarPerfil() {
+    try {
+      const dados = { tipo, nome, telefone, cidade, veiculo, placa };
+      await AsyncStorage.setItem('@radar_pro_driver/perfil', JSON.stringify(dados));
+      Alert.alert('Perfil salvo', 'Seus dados foram guardados neste aparelho.', [
+        { text: 'OK', onPress: () => setTela('painel') },
+      ]);
+    } catch (erro) {
+      Alert.alert('Não foi possível salvar', 'Verifique o espaço disponível no aparelho e tente novamente.');
+    }
   }
 
   function selecionarTipo(novoTipo) {
