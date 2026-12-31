@@ -751,12 +751,8 @@ export default function App() {
   // ========================================
 
   function Painel() {
-    const categoriaPermitida = tipo === 'Motoboy' ? 'Entrega' : 'Serviço de carro';
-    const filtroPermitido = tipo === 'Motoboy' ? 'Entregas' : 'Serviços';
-    const lista = oportunidades.filter((item) => {
-      if (item.tipo !== categoriaPermitida) return false;
-      return filtro === 'Todas' || filtro === filtroPermitido;
-    });
+    // O banco já filtra pela categoria profissional; mantém apenas o perfil atual.
+    const lista = oportunidades.filter((item) => item.tipo === tipo);
 
     return (
       <View style={styles.conteudo}>
@@ -770,7 +766,7 @@ export default function App() {
 
           <View style={styles.statusOnline}>
             <View style={styles.bolinhaOnline} />
-            <Text style={styles.statusTexto}>DEMO</Text>
+            <Text style={styles.statusTexto}>CONECTADO</Text>
           </View>
         </View>
 
@@ -780,7 +776,7 @@ export default function App() {
             Sua próxima oportunidade começa aqui.
           </Text>
           <Text style={styles.destaqueDescricao}>
-            Painel de demonstração para profissionais.
+            Oportunidades abertas para seu perfil profissional.
           </Text>
         </View>
 
@@ -834,25 +830,7 @@ export default function App() {
 
         <Text style={styles.secaoTitulo}>Oportunidades</Text>
 
-        <View style={styles.filtros}>
-          {['Todas', filtroPermitido].map((item) => (
-            <TouchableOpacity
-              key={item}
-              onPress={() => setFiltro(item)}
-              style={[
-                styles.filtroBotao,
-                filtro === item && styles.filtroSelecionado,
-              ]}
-            >
-              <Text style={[
-                styles.filtroTexto,
-                filtro === item && styles.filtroTextoSelecionado,
-              ]}>
-                {item}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </View>
+
 
         {carregandoOportunidades ? (
           <Text style={styles.vazio}>Buscando oportunidades reais...</Text>
