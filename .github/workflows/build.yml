@@ -8,6 +8,8 @@ on:
       - main
     paths:
       - 'App.js'
+      - 'OfferAnalyzer.js'
+      - 'assets/**'
       - 'package.json'
       - 'app.json'
       - 'eas.json'
