@@ -8,7 +8,9 @@ Aplicativo Android em React Native com Expo SDK 54.
 - Cadastro e login integrados ao Supabase Auth por telefone e senha (a confirmação por SMS ainda precisa ser conferida nas configurações do projeto).
 - Dois perfis profissionais: Motoboy e Motorista de carro.
 - Perfil editável, salvo no Supabase e mantido localmente para facilitar a abertura do app.
-- Painel com oportunidades ilustrativas separadas por perfil.
+- Painel consulta oportunidades abertas reais no Supabase, filtradas por perfil profissional.
+- Candidatura a oportunidades com validação de usuário, perfil e proteção contra candidatura duplicada.
+- Histórico de candidaturas sincronizado com o Supabase.
 - Consulta de localização em primeiro plano, mediante permissão do usuário.
 - Consulta de condições atuais e previsão de três dias pelo serviço Open-Meteo.
 - Atalho para abrir a posição atual no Google Maps.
@@ -18,8 +20,7 @@ Aplicativo Android em React Native com Expo SDK 54.
 
 - O cadastro e o login ainda precisam ser testados em um aparelho real com a configuração de confirmação de telefone do Supabase.
 - O app restaura a sessão salva do Supabase ao abrir, mas ainda falta validar o fluxo completo de recuperação e expiração de sessão.
-- As oportunidades são exemplos fixos, não serviços reais publicados por clientes.
-- O histórico ainda não registra serviços reais.
+- Ainda não existe uma tela para clientes/publicadores criarem e administrarem oportunidades; o painel já consulta oportunidades abertas cadastradas no banco.
 - Não há pagamentos, chat, notificações de trabalho nem navegação curva a curva.
 - O GPS é consultado quando o usuário toca no botão; não existe rastreamento contínuo em segundo plano.
 - O ícone e a arte final da marca ainda precisam ser integrados aos recursos Android.
