@@ -568,9 +568,7 @@ export default function App() {
     return (
       <View style={styles.conteudo}>
         <View style={styles.logoArea}>
-          <View style={styles.simboloLogo}>
-            <Text style={styles.simboloTexto}>R</Text>
-          </View>
+          <BrandMark size={112} />
           <Text style={styles.logoGrande}>RADAR</Text>
           <Text style={styles.logoSubtitulo}>PRO DRIVER</Text>
           <View style={styles.linhaRadar}>
