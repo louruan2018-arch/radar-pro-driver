@@ -23,6 +23,12 @@ jobs:
       - name: Instalar dependências
         run: npm install
 
+      - name: Verificar compatibilidade das dependências Expo
+        run: npx expo install --check
+
+      - name: Verificar configuração do projeto
+        run: npx expo-doctor
+
       - name: Instalar EAS CLI
         run: npm install --global eas-cli
 
