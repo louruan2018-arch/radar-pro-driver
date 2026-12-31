@@ -3,6 +3,17 @@ name: Construir Radar Pro Driver
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'App.js'
+      - 'package.json'
+      - 'app.json'
+      - 'eas.json'
+      - 'supabase.js'
+      - 'supabase/migrations/**'
+      - '.github/workflows/build.yml'
 
 jobs:
   build:
