@@ -342,6 +342,7 @@ export default function App() {
           onChangeText={setPlaca}
           placeholder="ABC1D23"
           referencia={placaRef}
+          proximaReferencia={senhaRef}
         />
 
         <Campo
