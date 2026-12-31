@@ -44,6 +44,8 @@ function Campo({
   proximaReferencia,
   senha = false,
 }) {
+  const [mostrarSenha, setMostrarSenha] = useState(false);
+
   return (
     <View style={styles.campoContainer}>
       <Text style={styles.rotulo}>{titulo}</Text>
@@ -55,7 +57,7 @@ function Campo({
         placeholder={placeholder}
         placeholderTextColor="#9AA8B2"
         keyboardType={teclado}
-        secureTextEntry={senha}
+        secureTextEntry={senha && !mostrarSenha}
         autoCapitalize="none"
         autoCorrect={false}
         blurOnSubmit={false}
@@ -66,6 +68,16 @@ function Campo({
           }
         }}
       />
+      {senha ? (
+        <TouchableOpacity
+          onPress={() => setMostrarSenha((atual) => !atual)}
+          style={{ alignSelf: 'flex-end', paddingTop: 8, paddingHorizontal: 4 }}
+        >
+          <Text style={{ color: '#B5FF35', fontSize: 12, fontWeight: 'bold' }}>
+            {mostrarSenha ? 'OCULTAR SENHA' : 'MOSTRAR SENHA'}
+          </Text>
+        </TouchableOpacity>
+      ) : null}
     </View>
   );
 }
