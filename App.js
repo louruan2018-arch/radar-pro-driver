@@ -538,6 +538,39 @@ export default function App() {
           descricao="Confira e atualize seus dados."
         />
 
+        <Text style={styles.rotulo}>TIPO DE PROFISSIONAL</Text>
+        <View style={styles.linhaTipos}>
+          <TouchableOpacity
+            style={[
+              styles.tipoBotao,
+              tipo === 'Motoboy' && styles.tipoSelecionado,
+            ]}
+            onPress={() => selecionarTipo('Motoboy')}
+          >
+            <Text style={[
+              styles.tipoTexto,
+              tipo === 'Motoboy' && styles.tipoTextoSelecionado,
+            ]}>
+              🏍️ Motoboy
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[
+              styles.tipoBotao,
+              tipo === 'Motorista de carro' && styles.tipoSelecionado,
+            ]}
+            onPress={() => selecionarTipo('Motorista de carro')}
+          >
+            <Text style={[
+              styles.tipoTexto,
+              tipo === 'Motorista de carro' && styles.tipoTextoSelecionado,
+            ]}>
+              🚗 Motorista de carro
+            </Text>
+          </TouchableOpacity>
+        </View>
+
         <Campo
           titulo="Nome completo"
           valor={nome}
