@@ -51,24 +51,32 @@ alter table public.profiles enable row level security;
 alter table public.opportunities enable row level security;
 alter table public.applications enable row level security;
 
+drop policy if exists "profiles_select_own" on public.profiles;
 create policy "profiles_select_own" on public.profiles
   for select to authenticated using ((select auth.uid()) = id);
+drop policy if exists "profiles_insert_own" on public.profiles;
 create policy "profiles_insert_own" on public.profiles
   for insert to authenticated with check ((select auth.uid()) = id);
+drop policy if exists "profiles_update_own" on public.profiles;
 create policy "profiles_update_own" on public.profiles
   for update to authenticated using ((select auth.uid()) = id)
   with check ((select auth.uid()) = id);
 
+drop policy if exists "opportunities_read_open" on public.opportunities;
 create policy "opportunities_read_open" on public.opportunities
   for select to authenticated using (status = 'open' or publisher_id = (select auth.uid()));
+drop policy if exists "opportunities_create_own" on public.opportunities;
 create policy "opportunities_create_own" on public.opportunities
   for insert to authenticated with check (publisher_id = (select auth.uid()));
+drop policy if exists "opportunities_update_own" on public.opportunities;
 create policy "opportunities_update_own" on public.opportunities
   for update to authenticated using (publisher_id = (select auth.uid()))
   with check (publisher_id = (select auth.uid()));
+drop policy if exists "opportunities_delete_own" on public.opportunities;
 create policy "opportunities_delete_own" on public.opportunities
   for delete to authenticated using (publisher_id = (select auth.uid()));
 
+drop policy if exists "applications_read_participant" on public.applications;
 create policy "applications_read_participant" on public.applications
   for select to authenticated using (
     applicant_id = (select auth.uid())
@@ -77,6 +85,7 @@ create policy "applications_read_participant" on public.applications
       where o.id = opportunity_id and o.publisher_id = (select auth.uid())
     )
   );
+drop policy if exists "applications_create_own" on public.applications;
 create policy "applications_create_own" on public.applications
   for insert to authenticated with check (
     applicant_id = (select auth.uid())
@@ -89,11 +98,13 @@ create policy "applications_create_own" on public.applications
         )
     )
   );
+drop policy if exists "applications_withdraw_own" on public.applications;
 create policy "applications_withdraw_own" on public.applications
   for update to authenticated
   using (applicant_id = (select auth.uid()) and status = 'pending')
   with check (applicant_id = (select auth.uid()) and status = 'withdrawn');
 
+drop policy if exists "publishers_review_applications" on public.applications;
 create policy "publishers_review_applications" on public.applications
   for update to authenticated
   using (
