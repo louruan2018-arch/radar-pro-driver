@@ -215,6 +215,25 @@ export default function App() {
     setFiltro('Todas');
   }
 
+  function sair() {
+    Alert.alert(
+      'Sair da conta?',
+      'Deseja voltar à tela inicial do Radar Pro Driver?',
+      [
+        { text: 'Continuar no app', style: 'cancel' },
+        {
+          text: 'Sair',
+          style: 'destructive',
+          onPress: () => {
+            setSenha('');
+            setFiltro('Todas');
+            setTela('inicio');
+          },
+        },
+      ]
+    );
+  }
+
   // ========================================
   // TELA INICIAL
   // ========================================
@@ -528,7 +547,7 @@ export default function App() {
             <Text style={styles.menuItem}>Histórico</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity onPress={() => setTela('inicio')}>
+          <TouchableOpacity onPress={sair}>
             <Text style={styles.menuItem}>Sair</Text>
           </TouchableOpacity>
         </View>
