@@ -53,7 +53,7 @@ function Campo({
         value={valor}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor="#777"
+        placeholderTextColor="#9AA8B2"
         keyboardType={teclado}
         secureTextEntry={senha}
         autoCapitalize="none"
@@ -292,7 +292,7 @@ export default function App() {
           >
             <Text style={[
               styles.tipoTexto,
-              tipo === 'Motorista' && styles.tipoTextoSelecionado,
+              tipo === 'Motorista de carro' && styles.tipoTextoSelecionado,
             ]}>
               🚗 Motorista de carro
             </Text>
@@ -644,7 +644,7 @@ export default function App() {
     <View style={styles.container}>
       <StatusBar
         barStyle="light-content"
-        backgroundColor="#080B10"
+        backgroundColor="#18232C"
       />
 
       <KeyboardAvoidingView
@@ -673,7 +673,7 @@ export default function App() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#080B10',
+    backgroundColor: '#18232C',
   },
   flex: {
     flex: 1,
@@ -698,19 +698,19 @@ const styles = StyleSheet.create({
     height: 104,
     borderRadius: 30,
     borderWidth: 2,
-    borderColor: '#C5FF52',
+    borderColor: '#D0FF78',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 12,
-    backgroundColor: '#101820',
-    shadowColor: '#A6FF00',
+    backgroundColor: '#263640',
+    shadowColor: '#B5FF35',
     shadowOpacity: 0.45,
     shadowRadius: 18,
     shadowOffset: { width: 0, height: 0 },
     elevation: 12,
   },
   simboloTexto: {
-    color: '#A6FF00',
+    color: '#B5FF35',
     fontSize: 58,
     fontWeight: '900',
     fontStyle: 'italic',
@@ -722,22 +722,22 @@ const styles = StyleSheet.create({
     letterSpacing: 3,
   },
   logoSubtitulo: {
-    color: '#A6FF00',
+    color: '#B5FF35',
     fontSize: 20,
     fontWeight: '900',
     letterSpacing: 7,
   },
   fraseLogo: {
-    color: '#9CA3AF',
+    color: '#C4CFD7',
     fontSize: 10,
     letterSpacing: 2,
     marginTop: 13,
     textAlign: 'center',
   },
   cardBoasVindas: {
-    backgroundColor: '#111923',
+    backgroundColor: '#293944',
     borderWidth: 1,
-    borderColor: '#263442',
+    borderColor: '#52616D',
     borderRadius: 16,
     padding: 20,
     marginBottom: 25,
@@ -749,20 +749,20 @@ const styles = StyleSheet.create({
     marginBottom: 9,
   },
   cardDescricao: {
-    color: '#AAB4C0',
+    color: '#D0D9E0',
     fontSize: 14,
     lineHeight: 22,
   },
   botao: {
-    backgroundColor: '#A6FF00',
+    backgroundColor: '#B5FF35',
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#D7FF8A',
+    borderColor: '#E2FFAB',
     paddingVertical: 18,
     alignItems: 'center',
     marginTop: 12,
     marginBottom: 5,
-    shadowColor: '#A6FF00',
+    shadowColor: '#B5FF35',
     shadowOpacity: 0.22,
     shadowRadius: 9,
     shadowOffset: { width: 0, height: 4 },
@@ -771,7 +771,7 @@ const styles = StyleSheet.create({
   botaoSecundario: {
     backgroundColor: 'transparent',
     borderWidth: 1,
-    borderColor: '#A6FF00',
+    borderColor: '#B5FF35',
   },
   textoBotao: {
     color: '#101510',
@@ -780,7 +780,7 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
   },
   textoBotaoSecundario: {
-    color: '#A6FF00',
+    color: '#B5FF35',
   },
   linhaRadar: {
     flexDirection: 'row',
@@ -791,23 +791,23 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 1,
     borderColor: '#29451A',
-    backgroundColor: '#0D160D',
+    backgroundColor: '#263A2A',
   },
   pontoRadar: {
     width: 7,
     height: 7,
     borderRadius: 4,
-    backgroundColor: '#A6FF00',
+    backgroundColor: '#B5FF35',
     marginRight: 8,
   },
   radarTexto: {
-    color: '#C7E9A1',
+    color: '#D9F6B8',
     fontSize: 8,
     fontWeight: '900',
     letterSpacing: 1,
   },
   rodape: {
-    color: '#687482',
+    color: '#AAB8C2',
     textAlign: 'center',
     fontSize: 10,
     letterSpacing: 1.5,
@@ -822,7 +822,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   voltarTexto: {
-    color: '#A6FF00',
+    color: '#B5FF35',
     fontSize: 16,
     fontWeight: 'bold',
   },
@@ -842,11 +842,11 @@ const styles = StyleSheet.create({
     marginBottom: 7,
   },
   descricao: {
-    color: '#9CA3AF',
+    color: '#C4CFD7',
     fontSize: 14,
   },
   rotulo: {
-    color: '#A6FF00',
+    color: '#B5FF35',
     fontSize: 12,
     fontWeight: 'bold',
     marginBottom: 9,
@@ -856,9 +856,9 @@ const styles = StyleSheet.create({
     marginBottom: 17,
   },
   input: {
-    backgroundColor: '#111923',
+    backgroundColor: '#293944',
     borderWidth: 1,
-    borderColor: '#293747',
+    borderColor: '#526574',
     borderRadius: 10,
     color: '#FFFFFF',
     fontSize: 16,
@@ -876,24 +876,24 @@ const styles = StyleSheet.create({
     paddingVertical: 15,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#293747',
-    backgroundColor: '#111923',
+    borderColor: '#526574',
+    backgroundColor: '#293944',
     alignItems: 'center',
   },
   tipoSelecionado: {
-    borderColor: '#A6FF00',
-    backgroundColor: '#1B2A12',
+    borderColor: '#B5FF35',
+    backgroundColor: '#3A5128',
   },
   tipoTexto: {
-    color: '#AAB4C0',
+    color: '#D0D9E0',
     fontWeight: 'bold',
     fontSize: 13,
   },
   tipoTextoSelecionado: {
-    color: '#A6FF00',
+    color: '#B5FF35',
   },
   linkTexto: {
-    color: '#A6FF00',
+    color: '#B5FF35',
     textAlign: 'center',
     marginTop: 22,
     fontSize: 14,
@@ -911,14 +911,14 @@ const styles = StyleSheet.create({
     fontWeight: '900',
   },
   tipoProfissional: {
-    color: '#A6FF00',
+    color: '#B5FF35',
     marginTop: 5,
     fontSize: 13,
   },
   statusOnline: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#17251A',
+    backgroundColor: '#304633',
     borderRadius: 20,
     paddingHorizontal: 10,
     paddingVertical: 8,
@@ -927,16 +927,16 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 5,
-    backgroundColor: '#A6FF00',
+    backgroundColor: '#B5FF35',
     marginRight: 6,
   },
   statusTexto: {
-    color: '#A6FF00',
+    color: '#B5FF35',
     fontWeight: 'bold',
     fontSize: 10,
   },
   cardDestaque: {
-    backgroundColor: '#142019',
+    backgroundColor: '#2A3D30',
     borderColor: '#527B20',
     borderWidth: 1,
     borderRadius: 16,
@@ -944,7 +944,7 @@ const styles = StyleSheet.create({
     marginBottom: 25,
   },
   destaquePequeno: {
-    color: '#A6FF00',
+    color: '#B5FF35',
     fontSize: 11,
     fontWeight: 'bold',
     letterSpacing: 2,
@@ -957,7 +957,7 @@ const styles = StyleSheet.create({
     lineHeight: 29,
   },
   destaqueDescricao: {
-    color: '#AAB4C0',
+    color: '#D0D9E0',
     fontSize: 13,
     marginTop: 10,
   },
@@ -975,13 +975,13 @@ const styles = StyleSheet.create({
   filtroBotao: {
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: '#344252',
+    borderColor: '#607482',
     paddingVertical: 9,
     paddingHorizontal: 15,
   },
   filtroSelecionado: {
-    backgroundColor: '#A6FF00',
-    borderColor: '#A6FF00',
+    backgroundColor: '#B5FF35',
+    borderColor: '#B5FF35',
   },
   filtroTexto: {
     color: '#C3CBD4',
@@ -992,10 +992,10 @@ const styles = StyleSheet.create({
     color: '#101510',
   },
   cardOportunidade: {
-    backgroundColor: '#111923',
+    backgroundColor: '#293944',
     borderRadius: 13,
     borderWidth: 1,
-    borderColor: '#293747',
+    borderColor: '#526574',
     padding: 17,
     marginBottom: 13,
   },
@@ -1005,12 +1005,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   oportunidadeTipo: {
-    color: '#A6FF00',
+    color: '#B5FF35',
     fontSize: 11,
     fontWeight: '900',
   },
   oportunidadeValor: {
-    color: '#A6FF00',
+    color: '#B5FF35',
     fontSize: 19,
     fontWeight: '900',
   },
@@ -1021,7 +1021,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   oportunidadeDescricao: {
-    color: '#AAB4C0',
+    color: '#D0D9E0',
     fontSize: 13,
     marginTop: 7,
   },
@@ -1037,7 +1037,7 @@ const styles = StyleSheet.create({
     marginTop: 13,
   },
   vazio: {
-    color: '#AAB4C0',
+    color: '#D0D9E0',
     textAlign: 'center',
     marginTop: 25,
   },
@@ -1045,25 +1045,25 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     borderTopWidth: 1,
-    borderTopColor: '#293747',
+    borderTopColor: '#526574',
     marginTop: 25,
     paddingTop: 20,
   },
   menuItem: {
-    color: '#AAB4C0',
+    color: '#D0D9E0',
     fontSize: 12,
     fontWeight: 'bold',
   },
   menuItemAtivo: {
-    color: '#A6FF00',
+    color: '#B5FF35',
     fontSize: 12,
     fontWeight: '900',
   },
   cardHistorico: {
-    backgroundColor: '#111923',
+    backgroundColor: '#293944',
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#293747',
+    borderColor: '#526574',
     padding: 22,
     marginBottom: 20,
   },
@@ -1074,7 +1074,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   historicoDescricao: {
-    color: '#AAB4C0',
+    color: '#D0D9E0',
     fontSize: 14,
     lineHeight: 22,
   },
