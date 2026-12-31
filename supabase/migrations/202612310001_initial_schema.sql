@@ -89,16 +89,22 @@ create policy "applications_create_own" on public.applications
         )
     )
   );
-create policy "applications_update_participant" on public.applications
-  for update to authenticated using (
-    applicant_id = (select auth.uid())
-    or exists (
+create policy "applications_withdraw_own" on public.applications
+  for update to authenticated
+  using (applicant_id = (select auth.uid()) and status = 'pending')
+  with check (applicant_id = (select auth.uid()) and status = 'withdrawn');
+
+create policy "publishers_review_applications" on public.applications
+  for update to authenticated
+  using (
+    exists (
       select 1 from public.opportunities o
       where o.id = opportunity_id and o.publisher_id = (select auth.uid())
     )
-  ) with check (
-    applicant_id = (select auth.uid())
-    or exists (
+  )
+  with check (
+    status in ('accepted', 'rejected', 'pending', 'withdrawn')
+    and exists (
       select 1 from public.opportunities o
       where o.id = opportunity_id and o.publisher_id = (select auth.uid())
     )
