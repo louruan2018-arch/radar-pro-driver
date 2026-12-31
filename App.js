@@ -158,6 +158,50 @@ export default function App() {
     AsyncStorage.setItem('@radar_pro_driver/perfil', JSON.stringify(dados))
       .catch((erro) => console.warn('Não foi possível salvar o perfil.', erro));
   }, [perfilCarregado, tipo, nome, telefone, cidade, veiculo, placa]);
+
+  // Restaura a sessão segura do Supabase quando o aplicativo é aberto novamente.
+  // Espera o perfil local carregar para que os dados da nuvem prevaleçam.
+  useEffect(() => {
+    if (!perfilCarregado) return undefined;
+
+    let ativo = true;
+
+    async function restaurarSessao() {
+      try {
+        const { data: sessaoData, error: sessaoErro } = await supabase.auth.getSession();
+        if (sessaoErro) throw sessaoErro;
+        if (!ativo || !sessaoData.session) return;
+
+        const { data: perfil, error: perfilErro } = await supabase
+          .from('profiles')
+          .select('full_name, phone, city, professional_type, vehicle, plate')
+          .eq('id', sessaoData.session.user.id)
+          .maybeSingle();
+
+        if (perfilErro) throw perfilErro;
+        if (!ativo) return;
+
+        if (perfil) {
+          setNome(perfil.full_name || '');
+          setTelefone(perfil.phone || '');
+          setCidade(perfil.city || '');
+          setTipo(perfil.professional_type || 'Motoboy');
+          setVeiculo(perfil.vehicle || '');
+          setPlaca(perfil.plate || '');
+          setTela('painel');
+        } else {
+          setTela('perfil');
+        }
+      } catch (erro) {
+        console.warn('Não foi possível restaurar a sessão.', erro);
+      }
+    }
+
+    restaurarSessao();
+    return () => {
+      ativo = false;
+    };
+  }, [perfilCarregado]);
   const [oportunidades] = useState([
     {
       id: 1,
