@@ -364,6 +364,33 @@ export default function App() {
     }
   }
 
+  async function candidatar(oportunidade) {
+    try {
+      const { data: usuarioData, error: usuarioErro } = await supabase.auth.getUser();
+      if (usuarioErro) throw usuarioErro;
+      if (!usuarioData.user) {
+        Alert.alert('Entre na sua conta', 'Faça login para se candidatar a uma oportunidade.');
+        setTela('login');
+        return;
+      }
+
+      const { error } = await supabase.from('applications').insert({
+        opportunity_id: oportunidade.id,
+        applicant_id: usuarioData.user.id,
+      });
+
+      if (error?.code === '23505') {
+        Alert.alert('Candidatura já enviada', 'Você já se candidatou a esta oportunidade.');
+        return;
+      }
+      if (error) throw error;
+
+      Alert.alert('Candidatura enviada!', 'Sua candidatura foi registrada. O responsável pela oportunidade poderá analisá-la.');
+    } catch (erro) {
+      Alert.alert('Não foi possível se candidatar', erro.message || 'Tente novamente mais tarde.');
+    }
+  }
+
   async function salvarPerfil() {
     try {
       const { data: usuario } = await supabase.auth.getUser();
@@ -814,6 +841,11 @@ export default function App() {
               <Text style={styles.distancia}>
                 Cidade: {item.cidade}
               </Text>
+
+              <Botao
+                titulo="CANDIDATAR-SE"
+                onPress={() => candidatar(item)}
+              />
             </View>
           ))
         )}
