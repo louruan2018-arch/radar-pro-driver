@@ -197,7 +197,7 @@ export default function App() {
   }
 
   function telefoneInternacional(valor) {
-    const digitos = String(valor || '').replace(/\\D/g, '');
+    const digitos = String(valor || '').replace(/\D/g, '');
     if (digitos.startsWith('55')) return '+' + digitos;
     return '+55' + digitos;
   }
