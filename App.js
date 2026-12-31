@@ -1,6 +1,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { supabase } from './supabase';
 import * as Location from 'expo-location';
 import {
   View,
@@ -195,7 +196,13 @@ export default function App() {
     // Não é chamado durante a digitação.
   }
 
-  function cadastrar() {
+  function telefoneInternacional(valor) {
+    const digitos = String(valor || '').replace(/\\D/g, '');
+    if (digitos.startsWith('55')) return '+' + digitos;
+    return '+55' + digitos;
+  }
+
+  async function cadastrar() {
     if (!nome.trim() || !telefone.trim() || !cidade.trim() || !senha.trim()) {
       Alert.alert(
         'Atenção',
@@ -209,41 +216,101 @@ export default function App() {
       return;
     }
 
-    Alert.alert(
-      'Cadastro demonstrativo',
-      'Seus dados foram preenchidos nesta demonstração. Ainda não existe cadastro em servidor.',
-      [
-        {
-          text: 'Continuar',
-          onPress: () => setTela('painel'),
+    try {
+      const telefoneAuth = telefoneInternacional(telefone);
+      const { data, error } = await supabase.auth.signUp({
+        phone: telefoneAuth,
+        password: senha,
+        options: {
+          data: {
+            full_name: nome.trim(),
+            city: cidade.trim(),
+            professional_type: tipo,
+            vehicle: veiculo.trim(),
+            plate: placa.trim().toUpperCase(),
+          },
         },
-      ]
-    );
+      });
+      if (error) throw error;
+      if (!data.session) {
+        Alert.alert(
+          'Confirmação de telefone ativada',
+          'O Supabase ainda está exigindo confirmação por SMS. Como você escolheu não usar SMS, precisamos desativar a confirmação de telefone nas configurações de autenticação antes de concluir o cadastro.'
+        );
+        return;
+      }
+      const { error: perfilErro } = await supabase.from('profiles').upsert({
+        id: data.user.id,
+        full_name: nome.trim(),
+        phone: telefoneAuth,
+        city: cidade.trim(),
+        professional_type: tipo,
+        vehicle: veiculo.trim() || null,
+        plate: placa.trim().toUpperCase() || null,
+      });
+      if (perfilErro) throw perfilErro;
+      setTelefone(telefoneAuth);
+      Alert.alert('Cadastro criado!', 'Sua conta foi criada com sucesso.', [
+        { text: 'Continuar', onPress: () => setTela('painel') },
+      ]);
+    } catch (erro) {
+      Alert.alert('Não foi possível criar a conta', erro.message || 'Verifique os dados e tente novamente.');
+    }
   }
 
-  function entrar() {
+  async function entrar() {
     if (!telefone.trim() || !senha.trim()) {
       Alert.alert('Atenção', 'Digite seu telefone e sua senha.');
       return;
     }
 
-    Alert.alert(
-      'Acesso demonstrativo',
-      'Esta é uma demonstração. O aplicativo ainda não possui autenticação real.',
-      [
-        {
-          text: 'Continuar',
-          onPress: () => setTela('painel'),
-        },
-      ]
-    );
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        phone: telefoneInternacional(telefone),
+        password: senha,
+      });
+      if (error) throw error;
+      const { data: perfil, error: perfilErro } = await supabase
+        .from('profiles')
+        .select('full_name, phone, city, professional_type, vehicle, plate')
+        .eq('id', data.user.id)
+        .maybeSingle();
+      if (perfilErro) throw perfilErro;
+      if (perfil) {
+        setNome(perfil.full_name || '');
+        setTelefone(perfil.phone || telefoneInternacional(telefone));
+        setCidade(perfil.city || '');
+        setTipo(perfil.professional_type || 'Motoboy');
+        setVeiculo(perfil.vehicle || '');
+        setPlaca(perfil.plate || '');
+      }
+      setSenha('');
+      setTela('painel');
+    } catch (erro) {
+      Alert.alert('Não foi possível entrar', erro.message || 'Confira telefone e senha.');
+    }
   }
 
   async function salvarPerfil() {
     try {
-      const dados = { tipo, nome, telefone, cidade, veiculo, placa };
-      await AsyncStorage.setItem('@radar_pro_driver/perfil', JSON.stringify(dados));
-      Alert.alert('Perfil salvo', 'Seus dados foram guardados neste aparelho.', [
+      const { data: usuario } = await supabase.auth.getUser();
+      if (!usuario.user) {
+        Alert.alert('Sessão encerrada', 'Entre novamente para salvar seu perfil.');
+        setTela('login');
+        return;
+      }
+      const { error } = await supabase.from('profiles').upsert({
+        id: usuario.user.id,
+        full_name: nome.trim(),
+        phone: telefoneInternacional(telefone),
+        city: cidade.trim(),
+        professional_type: tipo,
+        vehicle: veiculo.trim() || null,
+        plate: placa.trim().toUpperCase() || null,
+      });
+      if (error) throw error;
+      setTelefone(telefoneInternacional(telefone));
+      Alert.alert('Perfil salvo', 'Seus dados foram atualizados na sua conta.', [
         { text: 'OK', onPress: () => setTela('painel') },
       ]);
     } catch (erro) {
@@ -320,6 +387,7 @@ export default function App() {
           text: 'Sair',
           style: 'destructive',
           onPress: () => {
+            supabase.auth.signOut().catch(() => {});
             setSenha('');
             setFiltro('Todas');
             setTela('inicio');
