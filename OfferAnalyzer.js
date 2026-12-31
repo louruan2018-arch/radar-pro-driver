@@ -41,7 +41,7 @@ export default function OfferAnalyzer({ onBack, tipo = 'Motoboy' }) {
     } catch (_) {}
   }
 
-  const color = result?.status === 'green' ? '#B5FF35' : result?.status === 'yellow' ? '#FFC857' : '#FF6464';
+  const color = result?.status === 'green' ? '#39F500' : result?.status === 'yellow' ? '#FFC857' : '#FF6464';
   const verdict = result?.status === 'green' ? 'BOA CORRIDA' : result?.status === 'yellow' ? 'ATENÇÃO' : 'NÃO COMPENSA';
 
   return <ScrollView contentContainerStyle={s.container} keyboardShouldPersistTaps="handled">
@@ -70,7 +70,7 @@ export default function OfferAnalyzer({ onBack, tipo = 'Motoboy' }) {
         <View style={s.metric}><Text style={s.metricLabel}>BRUTO / KM</Text><Text style={s.metricValue}>{money(result.grossKm)}</Text></View>
         <View style={s.metric}><Text style={s.metricLabel}>BRUTO / HORA</Text><Text style={s.metricValue}>{money(result.grossHour)}</Text></View>
         <View style={s.metric}><Text style={s.metricLabel}>CUSTO ESTIMADO</Text><Text style={s.metricValue}>{money(result.cost)}</Text></View>
-        <View style={s.metric}><Text style={s.metricLabel}>LÍQUIDO ESTIMADO</Text><Text style={[s.metricValue, { color: result.net >= 0 ? '#B5FF35' : '#FF6464' }]}>{money(result.net)}</Text></View>
+        <View style={s.metric}><Text style={s.metricLabel}>LÍQUIDO ESTIMADO</Text><Text style={[s.metricValue, { color: result.net >= 0 ? '#39F500' : '#FF6464' }]}>{money(result.net)}</Text></View>
       </View>
       <Text style={s.detail}>Líquido estimado por hora: {money(result.netHour)}.</Text>
       <Text style={s.detail}>Meta por km: {result.kmOk ? 'atingida' : 'não atingida'} • Meta por hora: {result.hourOk ? 'atingida' : 'não atingida'}.</Text>
@@ -81,10 +81,10 @@ export default function OfferAnalyzer({ onBack, tipo = 'Motoboy' }) {
 }
 
 const s = StyleSheet.create({
-  container:{padding:20,paddingBottom:42,backgroundColor:'#18232C',flexGrow:1}, back:{paddingVertical:8,marginBottom:18}, backText:{color:'#B5FF35',fontWeight:'900',fontSize:12},
-  kicker:{color:'#B5FF35',fontSize:10,fontWeight:'900',letterSpacing:2}, title:{color:'#FFF',fontSize:30,fontWeight:'900',marginTop:8}, sub:{color:'#C4CFD7',fontSize:13,lineHeight:20,marginTop:8,marginBottom:22},
-  label:{color:'#B5FF35',fontSize:11,fontWeight:'900',marginBottom:8}, platforms:{flexDirection:'row',flexWrap:'wrap',gap:8,marginBottom:18}, chip:{borderWidth:1,borderColor:'#526574',borderRadius:18,paddingVertical:10,paddingHorizontal:14,backgroundColor:'#293944'}, chipOn:{borderColor:'#B5FF35',backgroundColor:'#344A29'}, chipText:{color:'#D0D9E0',fontWeight:'bold',fontSize:12}, chipTextOn:{color:'#B5FF35'},
-  card:{backgroundColor:'#293944',borderWidth:1,borderColor:'#526574',borderRadius:16,padding:15,marginBottom:18}, field:{flex:1,marginBottom:13}, input:{backgroundColor:'#18232C',borderWidth:1,borderColor:'#526574',borderRadius:10,paddingHorizontal:12,paddingVertical:12,color:'#FFF',fontSize:16}, row:{flexDirection:'row',gap:10}, half:{flex:1},
-  section:{color:'#FFF',fontSize:17,fontWeight:'900',marginBottom:12}, note:{color:'#AAB8C2',fontSize:11,lineHeight:17,marginTop:5}, button:{backgroundColor:'#B5FF35',borderRadius:14,paddingVertical:17,alignItems:'center',marginBottom:18}, buttonText:{color:'#101510',fontWeight:'900',letterSpacing:1},
-  result:{backgroundColor:'#202F38',borderWidth:2,borderRadius:18,padding:18,marginTop:5}, verdict:{fontSize:24,fontWeight:'900',textAlign:'center'}, resultSub:{color:'#C4CFD7',textAlign:'center',fontSize:12,marginTop:6,marginBottom:18}, metrics:{flexDirection:'row',flexWrap:'wrap',gap:12}, metric:{width:'47%',backgroundColor:'#18232C',borderRadius:10,padding:12}, metricLabel:{color:'#AAB8C2',fontSize:9,fontWeight:'900'}, metricValue:{color:'#FFF',fontSize:18,fontWeight:'900',marginTop:7}, detail:{color:'#D0D9E0',fontSize:12,marginTop:12}, footer:{color:'#81919B',textAlign:'center',fontSize:9,letterSpacing:1.5,marginTop:28}
+  container:{padding:20,paddingBottom:42,backgroundColor:'#070B09',flexGrow:1}, back:{paddingVertical:8,marginBottom:18}, backText:{color:'#39F500',fontWeight:'900',fontSize:12},
+  kicker:{color:'#39F500',fontSize:10,fontWeight:'900',letterSpacing:2}, title:{color:'#FFF',fontSize:30,fontWeight:'900',marginTop:8}, sub:{color:'#C3CCC4',fontSize:13,lineHeight:20,marginTop:8,marginBottom:22},
+  label:{color:'#39F500',fontSize:11,fontWeight:'900',marginBottom:8}, platforms:{flexDirection:'row',flexWrap:'wrap',gap:8,marginBottom:18}, chip:{borderWidth:1,borderColor:'#29372E',borderRadius:18,paddingVertical:10,paddingHorizontal:14,backgroundColor:'#111916'}, chipOn:{borderColor:'#39F500',backgroundColor:'#10220E'}, chipText:{color:'#D4DDD5',fontWeight:'bold',fontSize:12}, chipTextOn:{color:'#39F500'},
+  card:{backgroundColor:'#111916',borderWidth:1,borderColor:'#29372E',borderRadius:16,padding:15,marginBottom:18}, field:{flex:1,marginBottom:13}, input:{backgroundColor:'#070B09',borderWidth:1,borderColor:'#29372E',borderRadius:10,paddingHorizontal:12,paddingVertical:12,color:'#FFF',fontSize:16}, row:{flexDirection:'row',gap:10}, half:{flex:1},
+  section:{color:'#FFF',fontSize:17,fontWeight:'900',marginBottom:12}, note:{color:'#AAB7AC',fontSize:11,lineHeight:17,marginTop:5}, button:{backgroundColor:'#39F500',borderRadius:14,paddingVertical:17,alignItems:'center',marginBottom:18}, buttonText:{color:'#071008',fontWeight:'900',letterSpacing:1},
+  result:{backgroundColor:'#101713',borderWidth:2,borderRadius:18,padding:18,marginTop:5}, verdict:{fontSize:24,fontWeight:'900',textAlign:'center'}, resultSub:{color:'#C3CCC4',textAlign:'center',fontSize:12,marginTop:6,marginBottom:18}, metrics:{flexDirection:'row',flexWrap:'wrap',gap:12}, metric:{width:'47%',backgroundColor:'#070B09',borderRadius:10,padding:12}, metricLabel:{color:'#AAB7AC',fontSize:9,fontWeight:'900'}, metricValue:{color:'#FFF',fontSize:18,fontWeight:'900',marginTop:7}, detail:{color:'#D4DDD5',fontSize:12,marginTop:12}, footer:{color:'#77847A',textAlign:'center',fontSize:9,letterSpacing:1.5,marginTop:28}
 });
