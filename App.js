@@ -119,9 +119,9 @@ export default function App() {
     },
     {
       id: 2,
-      tipo: 'Corrida',
-      titulo: 'Corrida disponível',
-      descricao: 'Oportunidade demonstrativa de transporte.',
+      tipo: 'Serviço de carro',
+      titulo: 'Serviço para motorista',
+      descricao: 'Oportunidade demonstrativa para motorista profissional.',
       valor: 'R$ 24,00',
       distancia: '6 km',
     },
@@ -200,6 +200,7 @@ export default function App() {
 
   function selecionarTipo(novoTipo) {
     setTipo(novoTipo);
+    setFiltro('Todas');
   }
 
   // ========================================
@@ -414,8 +415,8 @@ export default function App() {
   // ========================================
 
   function Painel() {
-    const categoriaPermitida = tipo === 'Motoboy' ? 'Entrega' : 'Corrida';
-    const filtroPermitido = tipo === 'Motoboy' ? 'Entregas' : 'Corridas';
+    const categoriaPermitida = tipo === 'Motoboy' ? 'Entrega' : 'Serviço de carro';
+    const filtroPermitido = tipo === 'Motoboy' ? 'Entregas' : 'Serviços';
     const lista = oportunidades.filter((item) => {
       if (item.tipo !== categoriaPermitida) return false;
       return filtro === 'Todas' || filtro === filtroPermitido;
