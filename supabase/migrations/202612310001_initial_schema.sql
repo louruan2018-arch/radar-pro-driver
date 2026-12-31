@@ -95,6 +95,7 @@ create policy "applications_create_own" on public.applications
       select 1 from public.opportunities o
       where o.id = opportunity_id
         and o.status = 'open'
+        and o.publisher_id <> (select auth.uid())
         and o.professional_type = (
           select p.professional_type from public.profiles p where p.id = (select auth.uid())
         )
