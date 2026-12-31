@@ -1,3 +1,4 @@
+
 name: Construir Radar Pro Driver
 
 on:
@@ -27,7 +28,9 @@ jobs:
 
       - name: Vincular projeto Expo
         run: eas init --force --non-interactive
+
       - name: Verificar conta Expo
         run: eas whoami
-  
-        
+
+      - name: Construir APK
+        run: eas build --platform android --profile preview --non-interactive --no-wait
