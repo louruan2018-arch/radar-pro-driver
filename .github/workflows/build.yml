@@ -1,4 +1,3 @@
-
 name: Construir Radar Pro Driver
 
 on:
@@ -7,6 +6,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     env:
       EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
 
@@ -27,9 +27,7 @@ jobs:
 
       - name: Vincular projeto Expo
         run: eas init --force --non-interactive
-
       - name: Verificar conta Expo
         run: eas whoami
-
-      - name: Construir APK
-        run: eas build --platform android --profile preview --non-interactive --no-wait
+  
+        
