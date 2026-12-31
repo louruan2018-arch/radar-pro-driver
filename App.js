@@ -331,7 +331,7 @@ export default function App() {
           titulo="Veículo"
           valor={veiculo}
           onChangeText={setVeiculo}
-          placeholder="Modelo do veículo"
+          placeholder={tipo === 'Motoboy' ? 'Ex.: Honda CG 160' : 'Ex.: Chevrolet Onix'}
           referencia={veiculoRef}
           proximaReferencia={placaRef}
         />
@@ -414,11 +414,11 @@ export default function App() {
   // ========================================
 
   function Painel() {
+    const categoriaPermitida = tipo === 'Motoboy' ? 'Entrega' : 'Corrida';
+    const filtroPermitido = tipo === 'Motoboy' ? 'Entregas' : 'Corridas';
     const lista = oportunidades.filter((item) => {
-      if (filtro === 'Todas') return true;
-      if (filtro === 'Entregas') return item.tipo === 'Entrega';
-      if (filtro === 'Corridas') return item.tipo === 'Corrida';
-      return true;
+      if (item.tipo !== categoriaPermitida) return false;
+      return filtro === 'Todas' || filtro === filtroPermitido;
     });
 
     return (
@@ -450,7 +450,7 @@ export default function App() {
         <Text style={styles.secaoTitulo}>Oportunidades</Text>
 
         <View style={styles.filtros}>
-          {['Todas', 'Entregas', 'Corridas'].map((item) => (
+          {['Todas', filtroPermitido].map((item) => (
             <TouchableOpacity
               key={item}
               onPress={() => setFiltro(item)}
