@@ -27,6 +27,7 @@ jobs:
 
       - name: Vincular projeto Expo
         run: eas init --force --non-interactive
-
-      - name: Construir APK
-        run: eas build --platform android --profile preview --non-interactive --no-wait
+      - name: Verificar conta Expo
+        run: eas whoami
+  
+        
