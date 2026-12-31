@@ -22,6 +22,17 @@ import {
 // COMPONENTES FIXOS — FORA DA FUNÇÃO APP
 // ==========================================
 
+function BrandMark({ size = 86 }) {
+  return (
+    <View style={{ width: size, height: size, borderRadius: size / 2, borderWidth: 3, borderColor: '#39F500', alignItems: 'center', justifyContent: 'center', backgroundColor: '#071008', shadowColor: '#39F500', shadowOpacity: 0.35, shadowRadius: 12, elevation: 8 }}>
+      <View style={{ position: 'absolute', width: size * 0.72, height: size * 0.72, borderRadius: size, borderWidth: 1, borderColor: '#237F16' }} />
+      <View style={{ position: 'absolute', width: size * 0.48, height: size * 0.48, borderRadius: size, borderWidth: 1, borderColor: '#237F16' }} />
+      <Text style={{ color: '#39F500', fontSize: size * 0.43, fontWeight: '900', lineHeight: size * 0.55 }}>⌖</Text>
+      <View style={{ position: 'absolute', bottom: size * 0.12, width: size * 0.48, height: 3, backgroundColor: '#F4F7F2', transform: [{ rotate: '-24deg' }] }} />
+    </View>
+  );
+}
+
 function Botao({ titulo, onPress, secundario = false }) {
   return (
     <TouchableOpacity
@@ -78,7 +89,7 @@ function Campo({
           onPress={() => setMostrarSenha((atual) => !atual)}
           style={{ alignSelf: 'flex-end', paddingTop: 8, paddingHorizontal: 4 }}
         >
-          <Text style={{ color: '#B5FF35', fontSize: 12, fontWeight: 'bold' }}>
+          <Text style={{ color: '#39F500', fontSize: 12, fontWeight: 'bold' }}>
             {mostrarSenha ? 'OCULTAR SENHA' : 'MOSTRAR SENHA'}
           </Text>
         </TouchableOpacity>
@@ -761,156 +772,52 @@ export default function App() {
   // ========================================
 
   function Painel() {
-    // O banco já filtra pela categoria profissional; mantém apenas o perfil atual.
     const lista = oportunidades.filter((item) => item.tipo === tipo);
-
     return (
-      <View style={styles.conteudo}>
-        <View style={styles.painelTopo}>
-          <View>
-            <Text style={styles.bemVindo}>Olá, {nome || 'Motorista'}!</Text>
-            <Text style={styles.tipoProfissional}>
-              {tipo} • {cidade || 'Sua região'}
-            </Text>
+      <View style={[styles.conteudo, { backgroundColor: '#070B09' }]}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 22 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <BrandMark size={54} />
+            <View><Text style={{ color: '#FFFFFF', fontSize: 20, fontWeight: '900', letterSpacing: 1 }}>RADAR <Text style={{ color: '#39F500' }}>PRO</Text></Text><Text style={{ color: '#C3CCC4', fontSize: 11, letterSpacing: 3, fontWeight: '800' }}>DRIVER</Text></View>
           </View>
-
-          <View style={styles.statusOnline}>
-            <View style={styles.bolinhaOnline} />
-            <Text style={styles.statusTexto}>CONECTADO</Text>
+          <TouchableOpacity onPress={() => setTela('perfil')} style={{ padding: 11, borderRadius: 14, borderWidth: 1, borderColor: '#26352D', backgroundColor: '#111916' }}><Text style={{ color: '#39F500', fontSize: 20 }}>⚙</Text></TouchableOpacity>
+        </View>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
+          <View style={{ flex: 1 }}><Text style={{ color: '#FFFFFF', fontSize: 22, fontWeight: '900' }}>Olá, {nome || 'motorista'}!</Text><Text style={{ color: '#AAB7AC', fontSize: 12, marginTop: 4 }}>{tipo}  •  {cidade || 'Sua região'}</Text></View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', borderRadius: 30, paddingHorizontal: 11, paddingVertical: 8, backgroundColor: '#10220E', borderWidth: 1, borderColor: '#237F16' }}><View style={{ width: 7, height: 7, borderRadius: 5, backgroundColor: '#39F500', marginRight: 7 }} /><Text style={{ color: '#65FF39', fontSize: 10, fontWeight: '900' }}>ATIVO</Text></View>
+        </View>
+        <View style={{ flexDirection: 'row', backgroundColor: '#111916', borderWidth: 1, borderColor: '#29372E', borderRadius: 15, padding: 5, marginBottom: 18 }}>
+          {['Motorista de carro','Motoboy'].map((item) => <TouchableOpacity key={item} onPress={() => selecionarTipo(item)} style={{ flex: 1, borderRadius: 11, paddingVertical: 12, alignItems: 'center', backgroundColor: tipo === item ? '#39F500' : 'transparent' }}><Text style={{ color: tipo === item ? '#071008' : '#CBD5CD', fontSize: 12, fontWeight: '900' }}>{item === 'Motoboy' ? '🏍  MOTO' : '🚘  CARRO'}</Text></TouchableOpacity>)}
+        </View>
+        <View style={{ backgroundColor: '#101713', borderWidth: 1, borderColor: '#2C4930', borderRadius: 19, padding: 17, marginBottom: 20 }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 17 }}><Text style={{ color: '#FFFFFF', fontSize: 13, fontWeight: '900', letterSpacing: 1 }}>SEU PAINEL DE TRABALHO</Text><Text style={{ color: '#70F64C', fontSize: 10, fontWeight: '800' }}>VISÃO GERAL</Text></View>
+          <Text style={{ color: '#AAB7AC', fontSize: 12, lineHeight: 19 }}>Avalie ofertas, acompanhe sua localização e encontre oportunidades na sua região.</Text>
+          <View style={{ flexDirection: 'row', gap: 9, marginTop: 17 }}>
+            <TouchableOpacity onPress={() => setTela('analisador')} style={{ flex: 1, backgroundColor: '#39F500', borderRadius: 13, paddingVertical: 15, alignItems: 'center' }}><Text style={{ color: '#071008', fontSize: 12, fontWeight: '900' }}>⌕  ANALISAR OFERTA</Text></TouchableOpacity>
+            <TouchableOpacity onPress={buscarLocalizacao} style={{ backgroundColor: '#18231C', borderWidth: 1, borderColor: '#3B6331', borderRadius: 13, paddingHorizontal: 15, justifyContent: 'center', alignItems: 'center' }}><Text style={{ color: '#7BFF55', fontSize: 19 }}>⌖</Text><Text style={{ color: '#C9D5C8', fontSize: 9, fontWeight: '800' }}>GPS</Text></TouchableOpacity>
           </View>
         </View>
-
-        <View style={styles.cardDestaque}>
-          <Text style={styles.destaquePequeno}>RADAR PRO DRIVER</Text>
-          <Text style={styles.destaqueTitulo}>
-            Sua próxima oportunidade começa aqui.
-          </Text>
-          <Text style={styles.destaqueDescricao}>
-            Oportunidades abertas para seu perfil profissional.
-          </Text>
+        <Text style={{ color: '#FFFFFF', fontSize: 16, fontWeight: '900', marginBottom: 11 }}>ACESSO RÁPIDO</Text>
+        <View style={{ flexDirection: 'row', gap: 9, marginBottom: 20 }}>
+          {[{ icon: '⌕', label: 'Analisar', action: () => setTela('analisador') },{ icon: '⌖', label: 'Mapa', action: () => localizacao ? abrirMapa() : buscarLocalizacao() },{ icon: '◷', label: 'Histórico', action: () => setTela('historico') },{ icon: '♙', label: 'Perfil', action: () => setTela('perfil') }].map((item) => <TouchableOpacity key={item.label} onPress={item.action} style={{ flex: 1, minHeight: 78, backgroundColor: '#111916', borderRadius: 14, borderWidth: 1, borderColor: '#26352D', alignItems: 'center', justifyContent: 'center', padding: 7 }}><Text style={{ color: '#39F500', fontSize: 23, fontWeight: '900' }}>{item.icon}</Text><Text style={{ color: '#D4DDD5', fontSize: 10, fontWeight: '800', marginTop: 5 }}>{item.label}</Text></TouchableOpacity>)}
         </View>
-
-
-        <View style={{ backgroundColor: '#263A2A', borderColor: '#B5FF35', borderWidth: 1, borderRadius: 16, padding: 16, marginBottom: 22 }}>
-          <Text style={{ color: '#B5FF35', fontSize: 11, fontWeight: '900', letterSpacing: 2 }}>COPILOTO DE CORRIDAS</Text>
-          <Text style={{ color: '#FFFFFF', fontSize: 19, fontWeight: '900', marginTop: 7 }}>Essa corrida dá lucro?</Text>
-          <Text style={{ color: '#D0D9E0', fontSize: 12, lineHeight: 18, marginTop: 5 }}>Compare valor, quilômetros, tempo e custo do veículo antes de decidir.</Text>
-          <Botao titulo="ANALISAR UMA CORRIDA" onPress={() => setTela('analisador')} />
+        <View style={{ backgroundColor: '#101713', borderWidth: 1, borderColor: '#26352D', borderRadius: 17, padding: 16, marginBottom: 20 }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><View><Text style={{ color: '#79F85A', fontSize: 10, fontWeight: '900', letterSpacing: 1 }}>GPS E PREVISÃO DO TEMPO</Text><Text style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '800', marginTop: 5 }}>Condições da sua região</Text></View><Text style={{ color: '#39F500', fontSize: 26 }}>☼</Text></View>
+          <Text style={{ color: '#AAB7AC', fontSize: 12, lineHeight: 18, marginTop: 9 }}>{localizacao ? 'GPS localizado: ' + localizacao.latitude.toFixed(4) + ', ' + localizacao.longitude.toFixed(4) : 'Ative o GPS para consultar sua posição e a previsão local.'}</Text>
+          {previsao?.current ? <Text style={{ color: '#FFFFFF', fontSize: 14, fontWeight: '800', marginTop: 10 }}>{Math.round(previsao.current.temperature_2m)}°C  •  {descricaoTempo(previsao.current.weather_code)}  •  Chuva {previsao.current.precipitation} mm</Text> : null}
+          {erroGPS ? <Text style={{ color: '#FFD17A', fontSize: 11, marginTop: 8 }}>{erroGPS}</Text> : null}
+          <TouchableOpacity onPress={buscarLocalizacao} style={{ marginTop: 13, borderRadius: 11, borderWidth: 1, borderColor: '#3B6331', padding: 12, alignItems: 'center' }}><Text style={{ color: '#7BFF55', fontSize: 11, fontWeight: '900' }}>{carregandoGPS ? 'LOCALIZANDO...' : 'ATUALIZAR LOCALIZAÇÃO E CLIMA'}</Text></TouchableOpacity>
+          {localizacao ? <TouchableOpacity onPress={abrirMapa} style={{ padding: 10, alignItems: 'center' }}><Text style={{ color: '#C7D5C8', fontSize: 11 }}>ABRIR NO GOOGLE MAPS</Text></TouchableOpacity> : null}
+          {previsao?.daily ? <Text style={{ color: '#AAB7AC', fontSize: 10, marginTop: 6 }}>Próximos dias: {previsao.daily.temperature_2m_max.map((v,i) => Math.round(v) + '°').join('  /  ')}</Text> : null}
         </View>
-
-        <View style={styles.cardClima}>
-          <View style={styles.climaCabecalho}>
-            <View>
-              <Text style={styles.climaRotulo}>GPS E TEMPO</Text>
-              <Text style={styles.climaTitulo}>Sua rota, com mais informação</Text>
-            </View>
-            <Text style={styles.climaIcone}>☀️</Text>
-          </View>
-          <Text style={styles.climaTexto}>
-            {localizacao
-              ? 'Localização encontrada: ' + localizacao.latitude.toFixed(4) + ', ' + localizacao.longitude.toFixed(4)
-              : 'Ative sua localização para consultar o tempo da região.'}
-          </Text>
-          {previsao && previsao.current ? (
-            <View style={styles.climaDados}>
-              <Text style={styles.temperatura}>{Math.round(previsao.current.temperature_2m)}°C</Text>
-              <View style={styles.climaDetalhes}>
-                <Text style={styles.climaCondicao}>{descricaoTempo(previsao.current.weather_code)}</Text>
-                <Text style={styles.climaTexto}>Sensação {Math.round(previsao.current.apparent_temperature)}°C</Text>
-                <Text style={styles.climaTexto}>Chuva agora: {previsao.current.precipitation} mm</Text>
-                <Text style={styles.climaTexto}>Vento: {Math.round(previsao.current.wind_speed_10m)} km/h</Text>
-              </View>
-            </View>
-          ) : null}
-          {previsao && previsao.daily ? (
-            <View style={styles.previsaoDias}>
-              {previsao.daily.time.map((dia, indice) => (
-                <View key={dia} style={styles.previsaoDia}>
-                  <Text style={styles.previsaoDiaNome}>{indice === 0 ? 'Hoje' : indice === 1 ? 'Amanhã' : 'Depois'}</Text>
-                  <Text style={styles.previsaoDiaTemp}>
-                    {Math.round(previsao.daily.temperature_2m_max[indice])}° / {Math.round(previsao.daily.temperature_2m_min[indice])}°
-                  </Text>
-                  <Text style={styles.previsaoDiaChuva}>
-                    Chuva {previsao.daily.precipitation_probability_max[indice] ?? 0}%
-                  </Text>
-                </View>
-              ))}
-            </View>
-          ) : null}
-          {erroGPS ? <Text style={styles.erroClima}>{erroGPS}</Text> : null}
-          <Botao titulo={carregandoGPS ? 'LOCALIZANDO...' : 'ATUALIZAR GPS E PREVISÃO'} onPress={buscarLocalizacao} />
-          {localizacao ? (
-            <Botao titulo="ABRIR MINHA POSIÇÃO NO MAPA" secundario onPress={abrirMapa} />
-          ) : null}
-          <Text style={styles.creditoClima}>Previsão fornecida por Open-Meteo.</Text>
-        </View>
-
-        <Text style={styles.secaoTitulo}>Oportunidades</Text>
-
-
-
-        {carregandoOportunidades ? (
-          <Text style={styles.vazio}>Buscando oportunidades reais...</Text>
-        ) : erroOportunidades ? (
-          <Text style={styles.erroClima}>{erroOportunidades}</Text>
-        ) : lista.length === 0 ? (
-          <Text style={styles.vazio}>
-            Ainda não há oportunidades abertas para seu perfil nesta categoria.
-          </Text>
-        ) : (
-          lista.map((item) => (
-            <View key={item.id} style={styles.cardOportunidade}>
-              <View style={styles.oportunidadeTopo}>
-                <Text style={styles.oportunidadeTipo}>
-                  {item.tipo.toUpperCase()}
-                </Text>
-                <Text style={styles.oportunidadeValor}>
-                  {item.valor}
-                </Text>
-              </View>
-
-              <Text style={styles.oportunidadeTitulo}>
-                {item.titulo}
-              </Text>
-              <Text style={styles.oportunidadeDescricao}>
-                {item.descricao}
-              </Text>
-              <Text style={styles.distancia}>
-                Cidade: {item.cidade}
-              </Text>
-
-              <Botao
-                titulo="CANDIDATAR-SE"
-                onPress={() => candidatar(item)}
-              />
-            </View>
-          ))
-        )}
-
-        <View style={styles.menuInferior}>
-          <TouchableOpacity onPress={() => setTela('painel')}>
-            <Text style={styles.menuItemAtivo}>Início</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity onPress={() => setTela('perfil')}>
-            <Text style={styles.menuItem}>Perfil</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity onPress={() => setTela('historico')}>
-            <Text style={styles.menuItem}>Histórico</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity onPress={sair}>
-            <Text style={styles.menuItem}>Sair</Text>
-          </TouchableOpacity>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}><Text style={{ color: '#FFFFFF', fontSize: 16, fontWeight: '900' }}>OPORTUNIDADES</Text><Text style={{ color: '#79F85A', fontSize: 10, fontWeight: '800' }}>{lista.length} DISPONÍVEIS</Text></View>
+        {carregandoOportunidades ? <Text style={styles.vazio}>Buscando oportunidades...</Text> : erroOportunidades ? <Text style={styles.erroClima}>{erroOportunidades}</Text> : lista.length === 0 ? <View style={{ backgroundColor: '#111916', borderRadius: 14, borderWidth: 1, borderColor: '#26352D', padding: 17 }}><Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 13 }}>Nenhuma oportunidade aberta por enquanto.</Text><Text style={{ color: '#AAB7AC', fontSize: 11, lineHeight: 17, marginTop: 6 }}>Quando houver vagas para {tipo.toLowerCase()}, elas aparecerão aqui.</Text></View> : lista.map((item) => <View key={item.id} style={[styles.cardOportunidade, { backgroundColor: '#111916', borderColor: '#26352D' }]}><View style={styles.oportunidadeTopo}><Text style={styles.oportunidadeTipo}>{item.tipo.toUpperCase()}</Text><Text style={styles.oportunidadeValor}>{item.valor}</Text></View><Text style={styles.oportunidadeTitulo}>{item.titulo}</Text><Text style={styles.oportunidadeDescricao}>{item.descricao}</Text><Text style={styles.distancia}>Cidade: {item.cidade}</Text><Botao titulo="VER OPORTUNIDADE" onPress={() => candidatar(item)} /></View>)}
+        <View style={{ flexDirection: 'row', justifyContent: 'space-around', backgroundColor: '#101713', borderTopWidth: 1, borderColor: '#26352D', borderRadius: 16, paddingVertical: 15, marginTop: 24 }}>
+          {[{t:'Início',i:'⌂',a:()=>setTela('painel')},{t:'Analisar',i:'⌕',a:()=>setTela('analisador')},{t:'Histórico',i:'◷',a:()=>setTela('historico')},{t:'Perfil',i:'♙',a:()=>setTela('perfil')}].map((item) => <TouchableOpacity key={item.t} onPress={item.a} style={{ alignItems: 'center', minWidth: 55 }}><Text style={{ color: '#39F500', fontSize: 19, fontWeight: '900' }}>{item.i}</Text><Text style={{ color: '#D2DBD3', fontSize: 10, fontWeight: '800', marginTop: 4 }}>{item.t}</Text></TouchableOpacity>)}
         </View>
       </View>
     );
   }
-
-  // ========================================
-  // TELA DE PERFIL
-  // ========================================
 
   function Perfil() {
     return (
@@ -1110,7 +1017,7 @@ export default function App() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#18232C',
+    backgroundColor: '#070B09',
   },
   flex: {
     flex: 1,
@@ -1139,7 +1046,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 12,
-    backgroundColor: '#263640',
+    backgroundColor: '#101713',
     shadowColor: '#B5FF35',
     shadowOpacity: 0.45,
     shadowRadius: 18,
@@ -1172,7 +1079,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   cardBoasVindas: {
-    backgroundColor: '#293944',
+    backgroundColor: '#111916',
     borderWidth: 1,
     borderColor: '#52616D',
     borderRadius: 16,
@@ -1191,7 +1098,7 @@ const styles = StyleSheet.create({
     lineHeight: 22,
   },
   botao: {
-    backgroundColor: '#B5FF35',
+    backgroundColor: '#39F500',
     borderRadius: 16,
     borderWidth: 1,
     borderColor: '#E2FFAB',
@@ -1208,7 +1115,7 @@ const styles = StyleSheet.create({
   botaoSecundario: {
     backgroundColor: 'transparent',
     borderWidth: 1,
-    borderColor: '#B5FF35',
+    borderColor: '#39F500',
   },
   textoBotao: {
     color: '#101510',
@@ -1228,7 +1135,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 1,
     borderColor: '#29451A',
-    backgroundColor: '#263A2A',
+    backgroundColor: '#101713',
   },
   pontoRadar: {
     width: 7,
@@ -1295,7 +1202,7 @@ const styles = StyleSheet.create({
   input: {
     backgroundColor: '#293944',
     borderWidth: 1,
-    borderColor: '#526574',
+    borderColor: '#29372E',
     borderRadius: 10,
     color: '#FFFFFF',
     fontSize: 16,
@@ -1319,7 +1226,7 @@ const styles = StyleSheet.create({
   },
   tipoSelecionado: {
     borderColor: '#B5FF35',
-    backgroundColor: '#3A5128',
+    backgroundColor: '#10220E',
   },
   tipoTexto: {
     color: '#D0D9E0',
@@ -1355,7 +1262,7 @@ const styles = StyleSheet.create({
   statusOnline: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#304633',
+    backgroundColor: '#10220E',
     borderRadius: 20,
     paddingHorizontal: 10,
     paddingVertical: 8,
@@ -1373,8 +1280,8 @@ const styles = StyleSheet.create({
     fontSize: 10,
   },
   cardDestaque: {
-    backgroundColor: '#2A3D30',
-    borderColor: '#527B20',
+    backgroundColor: '#101713',
+    borderColor: '#2C4930',
     borderWidth: 1,
     borderRadius: 16,
     padding: 20,
