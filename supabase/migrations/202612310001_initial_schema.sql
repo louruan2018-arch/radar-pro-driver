@@ -46,6 +46,8 @@ create index if not exists applications_applicant_idx
   on public.applications (applicant_id, created_at desc);
 create index if not exists applications_opportunity_idx
   on public.applications (opportunity_id, created_at desc);
+create index if not exists opportunities_publisher_idx
+  on public.opportunities (publisher_id);
 
 alter table public.profiles enable row level security;
 alter table public.opportunities enable row level security;
@@ -99,25 +101,25 @@ create policy "applications_create_own" on public.applications
     )
   );
 drop policy if exists "applications_withdraw_own" on public.applications;
-create policy "applications_withdraw_own" on public.applications
-  for update to authenticated
-  using (applicant_id = (select auth.uid()) and status = 'pending')
-  with check (applicant_id = (select auth.uid()) and status = 'withdrawn');
-
 drop policy if exists "publishers_review_applications" on public.applications;
-create policy "publishers_review_applications" on public.applications
+drop policy if exists "applications_update_participant" on public.applications;
+create policy "applications_update_participant" on public.applications
   for update to authenticated
   using (
-    exists (
+    (applicant_id = (select auth.uid()) and status = 'pending')
+    or exists (
       select 1 from public.opportunities o
       where o.id = opportunity_id and o.publisher_id = (select auth.uid())
     )
   )
   with check (
-    status in ('accepted', 'rejected', 'pending', 'withdrawn')
-    and exists (
-      select 1 from public.opportunities o
-      where o.id = opportunity_id and o.publisher_id = (select auth.uid())
+    (applicant_id = (select auth.uid()) and status = 'withdrawn')
+    or (
+      status in ('accepted', 'rejected', 'pending', 'withdrawn')
+      and exists (
+        select 1 from public.opportunities o
+        where o.id = opportunity_id and o.publisher_id = (select auth.uid())
+      )
     )
   );
 
