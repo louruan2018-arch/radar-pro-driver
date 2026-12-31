@@ -8,8 +8,179 @@ import {
   ScrollView,
   StatusBar,
   StyleSheet,
-  Alert
+  Alert,
+  KeyboardAvoidingView,
+  Platform
 } from 'react-native';
+
+const verde = '#39F500';
+
+function Botao({ titulo, acao, destaque }) {
+  return (
+    <TouchableOpacity
+      style={[styles.botao, destaque && styles.botaoVerde]}
+      onPress={acao}
+      activeOpacity={0.8}
+    >
+      <Text style={[styles.botaoTexto, destaque && styles.textoPreto]}>
+        {titulo}
+      </Text>
+    </TouchableOpacity>
+  );
+}
+
+function Campo({ titulo, valor, mudar, dica, teclado }) {
+  return (
+    <View style={styles.campo}>
+      <Text style={styles.label}>{titulo}</Text>
+      <TextInput
+        style={styles.input}
+        value={valor}
+        onChangeText={mudar}
+        placeholder={dica}
+        placeholderTextColor="#777"
+        keyboardType={teclado || 'default'}
+        autoCorrect={false}
+        blurOnSubmit={false}
+        returnKeyType="next"
+      />
+    </View>
+  );
+}
+
+function Cabecalho() {
+  return (
+    <View style={styles.cabecalho}>
+      <Text style={styles.logo}>
+        RADAR <Text style={{ color: verde }}>PRO</Text>
+      </Text>
+      <Text style={styles.subLogo}>DRIVER</Text>
+    </View>
+  );
+}
+
+function Inicio({ setTela }) {
+  return (
+    <View>
+      <Cabecalho />
+      <View style={styles.hero}>
+        <Text style={styles.selo}>MOBILIDADE INTELIGENTE</Text>
+        <Text style={styles.titulo}>
+          Sua próxima oportunidade começa aqui.
+        </Text>
+        <Text style={styles.descricao}>
+          Uma plataforma para conectar profissionais de transporte e entregas.
+        </Text>
+        <Botao titulo="CRIAR MINHA CONTA" destaque
+          acao={() => setTela('cadastro')} />
+        <Botao titulo="JÁ TENHO CADASTRO"
+          acao={() => setTela('login')} />
+      </View>
+
+      <Text style={styles.secao}>FEITO PARA QUEM ESTÁ NA RUA</Text>
+
+      <View style={styles.card}>
+        <Text style={styles.icone}>🏍️</Text>
+        <Text style={styles.cardTitulo}>Motoboys</Text>
+        <Text style={styles.descricao}>Oportunidades de entregas.</Text>
+      </View>
+
+      <View style={styles.card}>
+        <Text style={styles.icone}>🚘</Text>
+        <Text style={styles.cardTitulo}>Motoristas</Text>
+        <Text style={styles.descricao}>Oportunidades de transporte.</Text>
+      </View>
+    </View>
+  );
+}
+
+function Cadastro({ tipo, setTipo, nome, setNome, telefone,
+  setTelefone, cidade, setCidade, veiculo, setVeiculo,
+  placa, setPlaca, cadastrar, setTela }) {
+  return (
+    <View>
+      <Cabecalho />
+      <Text style={styles.titulo}>Criar cadastro</Text>
+      <Text style={styles.descricao}>Faça parte do Radar Pro Driver.</Text>
+
+      <Text style={styles.label}>Tipo de profissional</Text>
+      <View style={styles.linha}>
+        <View style={styles.flex}>
+          <Botao titulo="MOTOBOY" destaque={tipo === 'Motoboy'}
+            acao={() => setTipo('Motoboy')} />
+        </View>
+        <View style={styles.flex}>
+          <Botao titulo="MOTORISTA" destaque={tipo === 'Motorista'}
+            acao={() => setTipo('Motorista')} />
+        </View>
+      </View>
+
+      <Campo titulo="Nome completo" valor={nome} mudar={setNome}
+        dica="Digite seu nome" />
+      <Campo titulo="Telefone / WhatsApp" valor={telefone}
+        mudar={setTelefone} dica="(73) 99999-9999" teclado="phone-pad" />
+      <Campo titulo="Cidade" valor={cidade} mudar={setCidade}
+        dica="Sua cidade" />
+      <Campo titulo="Veículo" valor={veiculo} mudar={setVeiculo}
+        dica="Ex.: Honda CG ou carro" />
+      <Campo titulo="Placa" valor={placa} mudar={setPlaca}
+        dica="Placa do veículo" />
+
+      <Botao titulo="FINALIZAR CADASTRO" destaque acao={cadastrar} />
+      <Botao titulo="VOLTAR" acao={() => setTela('inicio')} />
+    </View>
+  );
+}
+
+function Login({ telefone, setTelefone, entrar, setTela }) {
+  return (
+    <View>
+      <Cabecalho />
+      <Text style={styles.titulo}>Bem-vindo de volta!</Text>
+      <Text style={styles.descricao}>Acesse sua área de profissional.</Text>
+      <Campo titulo="Telefone" valor={telefone} mudar={setTelefone}
+        dica="Seu telefone" teclado="phone-pad" />
+      <Botao titulo="ENTRAR" destaque acao={entrar} />
+      <Botao titulo="VOLTAR" acao={() => setTela('inicio')} />
+    </View>
+  );
+}
+
+function Painel({ usuario, setTela }) {
+  return (
+    <View>
+      <Cabecalho />
+      <Text style={styles.selo}>ÁREA DO PROFISSIONAL</Text>
+      <Text style={styles.titulo}>Olá, {usuario || 'Motorista'}!</Text>
+      <Text style={styles.descricao}>
+        Seu painel de oportunidades está aqui.
+      </Text>
+
+      <View style={styles.status}>
+        <Text style={styles.statusTexto}>● CONTA EM DEMONSTRAÇÃO</Text>
+      </View>
+
+      <Text style={styles.secao}>OPORTUNIDADES</Text>
+
+      <View style={styles.card}>
+        <Text style={styles.cardTitulo}>🏍️ Entrega demonstrativa</Text>
+        <Text style={styles.descricao}>Porto Seguro - Centro</Text>
+        <Text style={styles.descricao}>Exemplo de oportunidade de entrega.</Text>
+        <Text style={styles.aviso}>DADOS ILUSTRATIVOS</Text>
+      </View>
+
+      <View style={styles.card}>
+        <Text style={styles.cardTitulo}>🚘 Corrida demonstrativa</Text>
+        <Text style={styles.descricao}>Porto Seguro - região central</Text>
+        <Text style={styles.descricao}>Exemplo de oportunidade de transporte.</Text>
+        <Text style={styles.aviso}>DADOS ILUSTRATIVOS</Text>
+      </View>
+
+      <Botao titulo="MEU CADASTRO" acao={() => setTela('cadastro')} />
+      <Botao titulo="SAIR" acao={() => setTela('inicio')} />
+    </View>
+  );
+}
 
 export default function App() {
   const [tela, setTela] = useState('inicio');
@@ -21,10 +192,8 @@ export default function App() {
   const [placa, setPlaca] = useState('');
   const [usuario, setUsuario] = useState('');
 
-  const verde = '#39F500';
-
   function cadastrar() {
-    if (!nome || !telefone || !veiculo) {
+    if (!nome.trim() || !telefone.trim() || !veiculo.trim()) {
       Alert.alert('Atenção', 'Preencha nome, telefone e veículo.');
       return;
     }
@@ -38,7 +207,7 @@ export default function App() {
   }
 
   function entrar() {
-    if (!telefone) {
+    if (!telefone.trim()) {
       Alert.alert('Atenção', 'Informe seu telefone.');
       return;
     }
@@ -51,185 +220,75 @@ export default function App() {
     );
   }
 
-  function Botao({ titulo, acao, destaque }) {
-    return (
-      <TouchableOpacity
-        style={[styles.botao, destaque && styles.botaoVerde]}
-        onPress={acao}
-      >
-        <Text style={[styles.botaoTexto, destaque && styles.textoPreto]}>
-          {titulo}
-        </Text>
-      </TouchableOpacity>
-    );
-  }
-
-  function Campo({ titulo, valor, mudar, dica, teclado }) {
-    return (
-      <View style={styles.campo}>
-        <Text style={styles.label}>{titulo}</Text>
-        <TextInput
-          style={styles.input}
-          value={valor}
-          onChangeText={mudar}
-          placeholder={dica}
-          placeholderTextColor="#777"
-          keyboardType={teclado || 'default'}
-        />
-      </View>
-    );
-  }
-
-  function Cabecalho() {
-    return (
-      <View style={styles.cabecalho}>
-        <Text style={styles.logo}>RADAR <Text style={{color: verde}}>PRO</Text></Text>
-        <Text style={styles.subLogo}>DRIVER</Text>
-      </View>
-    );
-  }
-
-  function Inicio() {
-    return (
-      <View>
-        <Cabecalho />
-        <View style={styles.hero}>
-          <Text style={styles.selo}>MOBILIDADE INTELIGENTE</Text>
-          <Text style={styles.titulo}>
-            Sua próxima oportunidade começa aqui.
-          </Text>
-          <Text style={styles.descricao}>
-            Uma plataforma para conectar profissionais de transporte e entregas.
-          </Text>
-          <Botao
-            titulo="CRIAR MINHA CONTA"
-            destaque
-            acao={() => setTela('cadastro')}
-          />
-          <Botao titulo="JÁ TENHO CADASTRO" acao={() => setTela('login')} />
-        </View>
-
-        <Text style={styles.secao}>FEITO PARA QUEM ESTÁ NA RUA</Text>
-
-        <View style={styles.card}>
-          <Text style={styles.icone}>🏍️</Text>
-          <Text style={styles.cardTitulo}>Motoboys</Text>
-          <Text style={styles.descricao}>Oportunidades de entregas.</Text>
-        </View>
-
-        <View style={styles.card}>
-          <Text style={styles.icone}>🚘</Text>
-          <Text style={styles.cardTitulo}>Motoristas</Text>
-          <Text style={styles.descricao}>Oportunidades de transporte.</Text>
-        </View>
-      </View>
-    );
-  }
-
-  function Cadastro() {
-    return (
-      <View>
-        <Cabecalho />
-        <Text style={styles.titulo}>Criar cadastro</Text>
-        <Text style={styles.descricao}>Faça parte do Radar Pro Driver.</Text>
-
-        <Text style={styles.label}>Tipo de profissional</Text>
-        <View style={styles.linha}>
-          <Botao titulo="MOTOBOY" destaque={tipo === 'Motoboy'}
-            acao={() => setTipo('Motoboy')} />
-          <Botao titulo="MOTORISTA" destaque={tipo === 'Motorista'}
-            acao={() => setTipo('Motorista')} />
-        </View>
-
-        <Campo titulo="Nome completo" valor={nome} mudar={setNome}
-          dica="Digite seu nome" />
-        <Campo titulo="Telefone / WhatsApp" valor={telefone}
-          mudar={setTelefone} dica="(73) 99999-9999" teclado="phone-pad" />
-        <Campo titulo="Cidade" valor={cidade} mudar={setCidade}
-          dica="Sua cidade" />
-        <Campo titulo="Veículo" valor={veiculo} mudar={setVeiculo}
-          dica="Ex.: Honda CG ou carro" />
-        <Campo titulo="Placa" valor={placa} mudar={setPlaca}
-          dica="Placa do veículo" />
-
-        <Botao titulo="FINALIZAR CADASTRO" destaque acao={cadastrar} />
-        <Botao titulo="VOLTAR" acao={() => setTela('inicio')} />
-      </View>
-    );
-  }
-
-  function Login() {
-    return (
-      <View>
-        <Cabecalho />
-        <Text style={styles.titulo}>Bem-vindo de volta!</Text>
-        <Text style={styles.descricao}>Acesse sua área de profissional.</Text>
-        <Campo titulo="Telefone" valor={telefone} mudar={setTelefone}
-          dica="Seu telefone" teclado="phone-pad" />
-        <Botao titulo="ENTRAR" destaque acao={entrar} />
-        <Botao titulo="VOLTAR" acao={() => setTela('inicio')} />
-      </View>
-    );
-  }
-
-  function Painel() {
-    return (
-      <View>
-        <Cabecalho />
-        <Text style={styles.selo}>ÁREA DO PROFISSIONAL</Text>
-        <Text style={styles.titulo}>Olá, {usuario || 'Motorista'}!</Text>
-        <Text style={styles.descricao}>
-          Seu painel de oportunidades está aqui.
-        </Text>
-
-        <View style={styles.status}>
-          <Text style={styles.statusTexto}>● CONTA EM DEMONSTRAÇÃO</Text>
-        </View>
-
-        <Text style={styles.secao}>OPORTUNIDADES</Text>
-
-        <View style={styles.card}>
-          <Text style={styles.cardTitulo}>🏍️ Entrega demonstrativa</Text>
-          <Text style={styles.descricao}>Porto Seguro - Centro</Text>
-          <Text style={styles.descricao}>Exemplo de oportunidade de entrega.</Text>
-          <Text style={styles.aviso}>DADOS ILUSTRATIVOS</Text>
-        </View>
-
-        <View style={styles.card}>
-          <Text style={styles.cardTitulo}>🚘 Corrida demonstrativa</Text>
-          <Text style={styles.descricao}>Porto Seguro - região central</Text>
-          <Text style={styles.descricao}>Exemplo de oportunidade de transporte.</Text>
-          <Text style={styles.aviso}>DADOS ILUSTRATIVOS</Text>
-        </View>
-
-        <Botao titulo="MEU CADASTRO" acao={() => setTela('cadastro')} />
-        <Botao titulo="SAIR" acao={() => setTela('inicio')} />
-      </View>
-    );
-  }
-
   return (
     <View style={styles.container}>
       <StatusBar backgroundColor="#080D14" barStyle="light-content" />
-      <ScrollView contentContainerStyle={styles.conteudo}>
-        {tela === 'inicio' && <Inicio />}
-        {tela === 'cadastro' && <Cadastro />}
-        {tela === 'login' && <Login />}
-        {tela === 'painel' && <Painel />}
-        <Text style={styles.rodape}>RADAR PRO DRIVER • PORTO SEGURO - BA</Text>
-      </ScrollView>
+
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <ScrollView
+          contentContainerStyle={styles.conteudo}
+          keyboardShouldPersistTaps="always"
+          keyboardDismissMode="none"
+          showsVerticalScrollIndicator={false}
+        >
+          {tela === 'inicio' && <Inicio setTela={setTela} />}
+
+          {tela === 'cadastro' && (
+            <Cadastro
+              tipo={tipo}
+              setTipo={setTipo}
+              nome={nome}
+              setNome={setNome}
+              telefone={telefone}
+              setTelefone={setTelefone}
+              cidade={cidade}
+              setCidade={setCidade}
+              veiculo={veiculo}
+              setVeiculo={setVeiculo}
+              placa={placa}
+              setPlaca={setPlaca}
+              cadastrar={cadastrar}
+              setTela={setTela}
+            />
+          )}
+
+          {tela === 'login' && (
+            <Login
+              telefone={telefone}
+              setTelefone={setTelefone}
+              entrar={entrar}
+              setTela={setTela}
+            />
+          )}
+
+          {tela === 'painel' && (
+            <Painel usuario={usuario} setTela={setTela} />
+          )}
+
+          <Text style={styles.rodape}>
+            RADAR PRO DRIVER • PORTO SEGURO - BA
+          </Text>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  flex: {
+    flex: 1
+  },
   container: {
     flex: 1,
     backgroundColor: '#080D14'
   },
   conteudo: {
     padding: 22,
-    paddingBottom: 40
+    paddingBottom: 40,
+    flexGrow: 1
   },
   cabecalho: {
     alignItems: 'center',
