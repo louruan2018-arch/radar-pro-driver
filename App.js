@@ -205,6 +205,9 @@ export default function App() {
   const [oportunidades, setOportunidades] = useState([]);
   const [carregandoOportunidades, setCarregandoOportunidades] = useState(false);
   const [erroOportunidades, setErroOportunidades] = useState('');
+  const [historico, setHistorico] = useState([]);
+  const [carregandoHistorico, setCarregandoHistorico] = useState(false);
+  const [erroHistorico, setErroHistorico] = useState('');
 
   useEffect(() => {
     if (tela !== 'painel') return undefined;
@@ -257,6 +260,45 @@ export default function App() {
       ativo = false;
     };
   }, [tela, tipo]);
+
+  useEffect(() => {
+    if (tela !== 'historico') return undefined;
+
+    let ativo = true;
+
+    async function carregarHistorico() {
+      setCarregandoHistorico(true);
+      setErroHistorico('');
+      try {
+        const { data: usuarioData, error: usuarioErro } = await supabase.auth.getUser();
+        if (usuarioErro) throw usuarioErro;
+        if (!usuarioData.user) {
+          setHistorico([]);
+          return;
+        }
+
+        const { data, error } = await supabase
+          .from('applications')
+          .select('id, status, created_at, opportunity:opportunities(title, city, pay_amount)')
+          .order('created_at', { ascending: false });
+
+        if (error) throw error;
+        if (ativo) setHistorico(data || []);
+      } catch (erro) {
+        if (ativo) {
+          setHistorico([]);
+          setErroHistorico(erro.message || 'Não foi possível carregar seu histórico.');
+        }
+      } finally {
+        if (ativo) setCarregandoHistorico(false);
+      }
+    }
+
+    carregarHistorico();
+    return () => {
+      ativo = false;
+    };
+  }, [tela]);
 
   const nomeRef = useRef(null);
   const telefoneRef = useRef(null);
@@ -988,15 +1030,32 @@ export default function App() {
           descricao="Acompanhe suas atividades."
         />
 
-        <View style={styles.cardHistorico}>
-          <Text style={styles.historicoTitulo}>
-            Ainda não há atividades
-          </Text>
-          <Text style={styles.historicoDescricao}>
-            O histórico será preenchido quando as funções reais de serviços
-            estiverem conectadas.
-          </Text>
-        </View>
+        {carregandoHistorico ? (
+          <Text style={styles.vazio}>Carregando suas candidaturas...</Text>
+        ) : erroHistorico ? (
+          <Text style={styles.erroClima}>{erroHistorico}</Text>
+        ) : historico.length === 0 ? (
+          <View style={styles.cardHistorico}>
+            <Text style={styles.historicoTitulo}>Ainda não há candidaturas</Text>
+            <Text style={styles.historicoDescricao}>
+              Quando você se candidatar a uma oportunidade, ela aparecerá aqui.
+            </Text>
+          </View>
+        ) : (
+          historico.map((item) => (
+            <View key={item.id} style={styles.cardHistorico}>
+              <Text style={styles.historicoTitulo}>
+                {item.opportunity?.title || 'Oportunidade'}
+              </Text>
+              <Text style={styles.historicoDescricao}>
+                {item.opportunity?.city || 'Cidade não informada'}
+              </Text>
+              <Text style={styles.historicoDescricao}>
+                Situação: {item.status === 'pending' ? 'Em análise' : item.status === 'accepted' ? 'Aceita' : item.status === 'rejected' ? 'Não selecionada' : 'Retirada'}
+              </Text>
+            </View>
+          ))
+        )}
 
         <Botao
           titulo="VOLTAR AO PAINEL"
