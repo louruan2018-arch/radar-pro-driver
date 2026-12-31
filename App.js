@@ -202,32 +202,61 @@ export default function App() {
       ativo = false;
     };
   }, [perfilCarregado]);
-  const [oportunidades] = useState([
-    {
-      id: 1,
-      tipo: 'Entrega',
-      titulo: 'Entrega disponível',
-      descricao: 'Oportunidade demonstrativa de entrega.',
-      valor: 'R$ 18,00',
-      distancia: '3,5 km',
-    },
-    {
-      id: 2,
-      tipo: 'Serviço de carro',
-      titulo: 'Serviço para motorista',
-      descricao: 'Oportunidade demonstrativa para motorista profissional.',
-      valor: 'R$ 24,00',
-      distancia: '6 km',
-    },
-    {
-      id: 3,
-      tipo: 'Entrega',
-      titulo: 'Nova entrega',
-      descricao: 'Oportunidade demonstrativa na região.',
-      valor: 'R$ 15,00',
-      distancia: '2 km',
-    },
-  ]);
+  const [oportunidades, setOportunidades] = useState([]);
+  const [carregandoOportunidades, setCarregandoOportunidades] = useState(false);
+  const [erroOportunidades, setErroOportunidades] = useState('');
+
+  useEffect(() => {
+    if (tela !== 'painel') return undefined;
+
+    let ativo = true;
+
+    async function carregarOportunidades() {
+      setCarregandoOportunidades(true);
+      setErroOportunidades('');
+      try {
+        const { data: usuarioData, error: usuarioErro } = await supabase.auth.getUser();
+        if (usuarioErro) throw usuarioErro;
+        if (!usuarioData.user) {
+          setOportunidades([]);
+          return;
+        }
+
+        const { data, error } = await supabase
+          .from('opportunities')
+          .select('id, professional_type, title, description, city, pay_amount, created_at')
+          .eq('status', 'open')
+          .eq('professional_type', tipo)
+          .order('created_at', { ascending: false });
+
+        if (error) throw error;
+        if (!ativo) return;
+
+        setOportunidades((data || []).map((item) => ({
+          id: item.id,
+          tipo: item.professional_type,
+          titulo: item.title,
+          descricao: item.description,
+          cidade: item.city,
+          valor: item.pay_amount == null
+            ? 'A combinar'
+            : Number(item.pay_amount).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }),
+        })));
+      } catch (erro) {
+        if (ativo) {
+          setOportunidades([]);
+          setErroOportunidades(erro.message || 'Não foi possível carregar as oportunidades.');
+        }
+      } finally {
+        if (ativo) setCarregandoOportunidades(false);
+      }
+    }
+
+    carregarOportunidades();
+    return () => {
+      ativo = false;
+    };
+  }, [tela, tipo]);
 
   const nomeRef = useRef(null);
   const telefoneRef = useRef(null);
@@ -756,9 +785,13 @@ export default function App() {
           ))}
         </View>
 
-        {lista.length === 0 ? (
+        {carregandoOportunidades ? (
+          <Text style={styles.vazio}>Buscando oportunidades reais...</Text>
+        ) : erroOportunidades ? (
+          <Text style={styles.erroClima}>{erroOportunidades}</Text>
+        ) : lista.length === 0 ? (
           <Text style={styles.vazio}>
-            Nenhuma oportunidade nesta categoria.
+            Ainda não há oportunidades abertas para seu perfil nesta categoria.
           </Text>
         ) : (
           lista.map((item) => (
@@ -779,11 +812,7 @@ export default function App() {
                 {item.descricao}
               </Text>
               <Text style={styles.distancia}>
-                Distância ilustrativa: {item.distancia}
-              </Text>
-
-              <Text style={styles.avisoDemo}>
-                EXEMPLO — NÃO É UMA OFERTA REAL
+                Cidade: {item.cidade}
               </Text>
             </View>
           ))
