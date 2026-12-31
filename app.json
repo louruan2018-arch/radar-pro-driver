@@ -2,7 +2,7 @@
   "expo": {
     "name": "Radar Pro Driver",
     "slug": "radar-pro-driver",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "platforms": [
@@ -17,7 +17,8 @@
       ]
     ],
     "android": {
-      "package": "com.radarprodriver.app"
+      "package": "com.radarprodriver.app",
+      "versionCode": 2
     }
   }
 }
