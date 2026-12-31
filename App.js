@@ -1,5 +1,6 @@
 
 import React, { useState, useRef } from 'react';
+import * as Location from 'expo-location';
 import {
   View,
   Text,
@@ -9,6 +10,7 @@ import {
   StatusBar,
   StyleSheet,
   Alert,
+  Linking,
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
@@ -120,6 +122,10 @@ export default function App() {
   const [senha, setSenha] = useState('');
 
   const [filtro, setFiltro] = useState('Todas');
+  const [localizacao, setLocalizacao] = useState(null);
+  const [previsao, setPrevisao] = useState(null);
+  const [carregandoGPS, setCarregandoGPS] = useState(false);
+  const [erroGPS, setErroGPS] = useState('');
   const [oportunidades] = useState([
     {
       id: 1,
@@ -213,6 +219,60 @@ export default function App() {
   function selecionarTipo(novoTipo) {
     setTipo(novoTipo);
     setFiltro('Todas');
+  }
+
+  function descricaoTempo(codigo) {
+    if (codigo === 0) return 'Céu limpo';
+    if ([1, 2].includes(codigo)) return 'Poucas nuvens';
+    if (codigo === 3) return 'Nublado';
+    if ([45, 48].includes(codigo)) return 'Neblina';
+    if ([51, 53, 55, 56, 57].includes(codigo)) return 'Garoa';
+    if ([61, 63, 65, 66, 67, 80, 81, 82].includes(codigo)) return 'Chuva';
+    if ([71, 73, 75, 77, 85, 86].includes(codigo)) return 'Neve';
+    if ([95, 96, 99].includes(codigo)) return 'Tempestade';
+    return 'Condição variável';
+  }
+
+  async function buscarLocalizacao() {
+    setCarregandoGPS(true);
+    setErroGPS('');
+    try {
+      const permissao = await Location.requestForegroundPermissionsAsync();
+      if (permissao.status !== 'granted') {
+        setErroGPS('Permita o acesso à localização nas configurações do celular.');
+        return;
+      }
+      const posicao = await Location.getCurrentPositionAsync({
+        accuracy: Location.Accuracy.Balanced,
+      });
+      const latitude = posicao.coords.latitude;
+      const longitude = posicao.coords.longitude;
+      setLocalizacao({ latitude, longitude });
+
+      const url = 'https://api.open-meteo.com/v1/forecast'
+        + '?latitude=' + latitude
+        + '&longitude=' + longitude
+        + '&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m'
+        + '&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max'
+        + '&forecast_days=3&timezone=auto';
+      const resposta = await fetch(url);
+      if (!resposta.ok) throw new Error('Não foi possível consultar a previsão.');
+      const dados = await resposta.json();
+      setPrevisao(dados);
+    } catch (erro) {
+      setErroGPS(erro.message || 'Não foi possível obter a localização. Verifique o GPS e a internet.');
+    } finally {
+      setCarregandoGPS(false);
+    }
+  }
+
+  function abrirMapa() {
+    if (!localizacao) return;
+    const url = 'https://www.google.com/maps/search/?api=1&query='
+      + localizacao.latitude + ',' + localizacao.longitude;
+    Linking.openURL(url).catch(() => {
+      Alert.alert('Mapa indisponível', 'Não foi possível abrir o aplicativo de mapas.');
+    });
   }
 
   function sair() {
@@ -477,6 +537,54 @@ export default function App() {
           <Text style={styles.destaqueDescricao}>
             Painel de demonstração para profissionais.
           </Text>
+        </View>
+
+
+        <View style={styles.cardClima}>
+          <View style={styles.climaCabecalho}>
+            <View>
+              <Text style={styles.climaRotulo}>GPS E TEMPO</Text>
+              <Text style={styles.climaTitulo}>Sua rota, com mais informação</Text>
+            </View>
+            <Text style={styles.climaIcone}>☀️</Text>
+          </View>
+          <Text style={styles.climaTexto}>
+            {localizacao
+              ? 'Localização encontrada: ' + localizacao.latitude.toFixed(4) + ', ' + localizacao.longitude.toFixed(4)
+              : 'Ative sua localização para consultar o tempo da região.'}
+          </Text>
+          {previsao && previsao.current ? (
+            <View style={styles.climaDados}>
+              <Text style={styles.temperatura}>{Math.round(previsao.current.temperature_2m)}°C</Text>
+              <View style={styles.climaDetalhes}>
+                <Text style={styles.climaCondicao}>{descricaoTempo(previsao.current.weather_code)}</Text>
+                <Text style={styles.climaTexto}>Sensação {Math.round(previsao.current.apparent_temperature)}°C</Text>
+                <Text style={styles.climaTexto}>Chuva agora: {previsao.current.precipitation} mm</Text>
+                <Text style={styles.climaTexto}>Vento: {Math.round(previsao.current.wind_speed_10m)} km/h</Text>
+              </View>
+            </View>
+          ) : null}
+          {previsao && previsao.daily ? (
+            <View style={styles.previsaoDias}>
+              {previsao.daily.time.map((dia, indice) => (
+                <View key={dia} style={styles.previsaoDia}>
+                  <Text style={styles.previsaoDiaNome}>{indice === 0 ? 'Hoje' : indice === 1 ? 'Amanhã' : 'Depois'}</Text>
+                  <Text style={styles.previsaoDiaTemp}>
+                    {Math.round(previsao.daily.temperature_2m_max[indice])}° / {Math.round(previsao.daily.temperature_2m_min[indice])}°
+                  </Text>
+                  <Text style={styles.previsaoDiaChuva}>
+                    Chuva {previsao.daily.precipitation_probability_max[indice] ?? 0}%
+                  </Text>
+                </View>
+              ))}
+            </View>
+          ) : null}
+          {erroGPS ? <Text style={styles.erroClima}>{erroGPS}</Text> : null}
+          <Botao titulo={carregandoGPS ? 'LOCALIZANDO...' : 'ATUALIZAR GPS E PREVISÃO'} onPress={buscarLocalizacao} />
+          {localizacao ? (
+            <Botao titulo="ABRIR MINHA POSIÇÃO NO MAPA" secundario onPress={abrirMapa} />
+          ) : null}
+          <Text style={styles.creditoClima}>Previsão fornecida por Open-Meteo.</Text>
         </View>
 
         <Text style={styles.secaoTitulo}>Oportunidades</Text>
@@ -1027,6 +1135,31 @@ const styles = StyleSheet.create({
     fontSize: 13,
     marginTop: 10,
   },
+
+  cardClima: {
+    backgroundColor: '#293944',
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#526574',
+    padding: 17,
+    marginBottom: 24,
+  },
+  climaCabecalho: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  climaRotulo: { color: '#B5FF35', fontSize: 10, fontWeight: '900', letterSpacing: 2 },
+  climaTitulo: { color: '#FFFFFF', fontSize: 17, fontWeight: '900', marginTop: 5 },
+  climaIcone: { fontSize: 30 },
+  climaTexto: { color: '#D0D9E0', fontSize: 12, lineHeight: 18, marginTop: 7 },
+  climaDados: { flexDirection: 'row', alignItems: 'center', marginTop: 12, paddingVertical: 12, borderTopWidth: 1, borderTopColor: '#526574' },
+  temperatura: { color: '#B5FF35', fontSize: 42, fontWeight: '900', marginRight: 16 },
+  climaDetalhes: { flex: 1 },
+  climaCondicao: { color: '#FFFFFF', fontSize: 14, fontWeight: 'bold' },
+  previsaoDias: { borderTopWidth: 1, borderTopColor: '#526574', paddingTop: 10, marginTop: 8 },
+  previsaoDia: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 7 },
+  previsaoDiaNome: { color: '#FFFFFF', fontSize: 12, fontWeight: 'bold', width: 58 },
+  previsaoDiaTemp: { color: '#B5FF35', fontSize: 12, fontWeight: 'bold' },
+  previsaoDiaChuva: { color: '#D0D9E0', fontSize: 11 },
+  erroClima: { color: '#FFD17A', fontSize: 12, marginTop: 10 },
+  creditoClima: { color: '#9EADB7', fontSize: 9, textAlign: 'center', marginTop: 10 },
   secaoTitulo: {
     color: '#FFFFFF',
     fontSize: 20,
