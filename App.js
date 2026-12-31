@@ -3,6 +3,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from './supabase';
 import * as Location from 'expo-location';
+import OfferAnalyzer from './OfferAnalyzer';
 import {
   View,
   Text,
@@ -790,6 +791,13 @@ export default function App() {
         </View>
 
 
+        <View style={{ backgroundColor: '#263A2A', borderColor: '#B5FF35', borderWidth: 1, borderRadius: 16, padding: 16, marginBottom: 22 }}>
+          <Text style={{ color: '#B5FF35', fontSize: 11, fontWeight: '900', letterSpacing: 2 }}>COPILOTO DE CORRIDAS</Text>
+          <Text style={{ color: '#FFFFFF', fontSize: 19, fontWeight: '900', marginTop: 7 }}>Essa corrida dá lucro?</Text>
+          <Text style={{ color: '#D0D9E0', fontSize: 12, lineHeight: 18, marginTop: 5 }}>Compare valor, quilômetros, tempo e custo do veículo antes de decidir.</Text>
+          <Botao titulo="ANALISAR UMA CORRIDA" onPress={() => setTela('analisador')} />
+        </View>
+
         <View style={styles.cardClima}>
           <View style={styles.climaCabecalho}>
             <View>
@@ -1063,6 +1071,7 @@ export default function App() {
     if (tela === 'cadastro') return Cadastro();
     if (tela === 'login') return Login();
     if (tela === 'painel') return Painel();
+    if (tela === 'analisador') return <OfferAnalyzer tipo={tipo} onBack={() => setTela('painel')} />;
     if (tela === 'perfil') return Perfil();
     if (tela === 'historico') return Historico();
     return Inicio();
