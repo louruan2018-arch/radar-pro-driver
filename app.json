@@ -2,7 +2,7 @@
   "expo": {
     "name": "Radar Pro Driver",
     "slug": "radar-pro-driver",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "platforms": [
@@ -14,12 +14,11 @@
         {
           "locationWhenInUsePermission": "Permitir que o Radar Pro Driver use sua localização enquanto você utiliza o aplicativo."
         }
-      ],
-      "./plugins/withRadarAccessibility"
+      ]
     ],
     "android": {
       "package": "com.radarprodriver.app",
-      "versionCode": 3
+      "versionCode": 4
     },
     "icon": "./assets/radar-pro-driver-icon.png"
   }
