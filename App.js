@@ -799,6 +799,15 @@ export default function App() {
         <View style={{ flexDirection: 'row', gap: 9, marginBottom: 20 }}>
           {[{ icon: '⌕', label: 'Analisar', action: () => setTela('analisador') },{ icon: '⌖', label: 'Mapa', action: () => localizacao ? abrirMapa() : buscarLocalizacao() },{ icon: '◷', label: 'Histórico', action: () => setTela('historico') },{ icon: '♙', label: 'Perfil', action: () => setTela('perfil') }].map((item) => <TouchableOpacity key={item.label} onPress={item.action} style={{ flex: 1, minHeight: 78, backgroundColor: '#111916', borderRadius: 14, borderWidth: 1, borderColor: '#26352D', alignItems: 'center', justifyContent: 'center', padding: 7 }}><Text style={{ color: '#39F500', fontSize: 23, fontWeight: '900' }}>{item.icon}</Text><Text style={{ color: '#D4DDD5', fontSize: 10, fontWeight: '800', marginTop: 5 }}>{item.label}</Text></TouchableOpacity>)}
         </View>
+        <View style={{ backgroundColor: '#0E1A10', borderWidth: 1, borderColor: '#39F500', borderRadius: 17, padding: 16, marginBottom: 20 }}>
+          <Text style={{ color: '#39F500', fontSize: 10, fontWeight: '900', letterSpacing: 1 }}>RADAR AUTOMÁTICO</Text>
+          <Text style={{ color: '#FFFFFF', fontSize: 16, fontWeight: '900', marginTop: 6 }}>Detectar ofertas na tela</Text>
+          <Text style={{ color: '#B8C8B8', fontSize: 12, lineHeight: 18, marginTop: 7 }}>Ative o serviço de acessibilidade do Radar para tentar ler ofertas compatíveis do Uber, 99 e iFood. A leitura e os cálculos são feitos no aparelho; o Radar não aceita nem recusa corridas.</Text>
+          <TouchableOpacity onPress={() => Linking.sendIntent('android.settings.ACCESSIBILITY_SETTINGS').catch(() => Alert.alert('Ajustes do Android', 'Abra Configurações > Acessibilidade > Apps instalados > Radar Pro Driver e ative o serviço.'))} style={{ marginTop: 13, borderRadius: 11, backgroundColor: '#39F500', padding: 13, alignItems: 'center' }}>
+            <Text style={{ color: '#071008', fontSize: 11, fontWeight: '900' }}>ATIVAR LEITURA AUTOMÁTICA</Text>
+          </TouchableOpacity>
+          <Text style={{ color: '#8FA08F', fontSize: 10, marginTop: 9 }}>A compatibilidade depende de como cada aplicativo exibe os dados da oferta. Não funciona em todos os cartões ainda.</Text>
+        </View>
         <View style={{ backgroundColor: '#101713', borderWidth: 1, borderColor: '#26352D', borderRadius: 17, padding: 16, marginBottom: 20 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><View><Text style={{ color: '#79F85A', fontSize: 10, fontWeight: '900', letterSpacing: 1 }}>GPS E PREVISÃO DO TEMPO</Text><Text style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '800', marginTop: 5 }}>Condições da sua região</Text></View><Text style={{ color: '#39F500', fontSize: 26 }}>☼</Text></View>
           <Text style={{ color: '#AAB7AC', fontSize: 12, lineHeight: 18, marginTop: 9 }}>{localizacao ? 'GPS localizado: ' + localizacao.latitude.toFixed(4) + ', ' + localizacao.longitude.toFixed(4) : 'Ative o GPS para consultar sua posição e a previsão local.'}</Text>
