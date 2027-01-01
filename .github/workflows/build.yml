@@ -36,6 +36,11 @@ jobs:
       - name: Instalar dependências
         run: npm install
 
+      - name: Gerar ícone oficial do Android a partir da logo
+        run: |
+          npm install --no-save sharp
+          node scripts/generate-icon.js
+
       - name: Verificar compatibilidade das dependências Expo
         run: npx expo install --check
 
