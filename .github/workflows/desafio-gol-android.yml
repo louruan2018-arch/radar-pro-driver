@@ -30,9 +30,12 @@ jobs:
           java-version: '21'
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
-      - name: Install Capacitor
+      - name: Install dependencies
         working-directory: desafio-gol
-        run: npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+        run: npm install
+      - name: Bundle 3D game
+        working-directory: desafio-gol
+        run: npm run build
       - name: Generate Android project
         working-directory: desafio-gol
         run: npx cap add android
