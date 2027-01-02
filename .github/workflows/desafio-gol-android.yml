@@ -1,5 +1,10 @@
 name: Build DESAFIO GOL Android APK
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'desafio-gol/**'
+      - '.github/workflows/desafio-gol-android.yml'
   push:
     branches: [desafio-gol-apk]
     paths:
