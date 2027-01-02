@@ -1,0 +1,9 @@
+{
+  "name": "desafio-gol-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DESAFIO GOL - jogo de futebol para Android",
+  "scripts": {
+    "build": "echo 'HTML game ready for Capacitor'"
+  }
+}
