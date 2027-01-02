@@ -88,7 +88,7 @@ function playModel(root,pattern){
 }
 const ball=new THREE.Group();const core=new THREE.Mesh(new THREE.SphereGeometry(.34,32,24),white);core.castShadow=true;ball.add(core);for(let i=0;i<5;i++){let p=sphere(.095,dark,0,0,0);p.position.set(Math.cos(i*1.256)*.25,Math.sin(i*1.256)*.25,.24);ball.add(p)}ball.position.set(-.4,.36,5.9);scene.add(ball);
 const stadium=mat(0x0d2115);for(let side of [-1,1]){box(2,5,38,stadium,side*18,2,-4);for(let row=0;row<4;row++){const glow=new THREE.PointLight(row%2?0x3dff76:0xefffe9,12,16);glow.position.set(side*15,5+row*.25,-5+row*5);scene.add(glow)}}
-const crowd=[];
+const crowd=[];let crowdCheerUntil=0;
 for(let i=0;i<100;i++){
  const side=i%2===0?-1:1, row=Math.floor(i/2)%4, z=-20+((Math.floor(i/8)%8)*3.6)+(Math.random()-.5)*1.2;
  const x=side*(14.2+row*.62), baseY=2.7+row*.38;
@@ -103,7 +103,7 @@ for(let i=0;i<100;i++){
 }
 let goals=0,level=1,record=+(localStorage.getItem('dg_record')||0),dir='center',power=70,busy=false,boost={aim:0,keeper:0,super:0};document.querySelector('#record').textContent=record;
 function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(canvas);resize();
-const clock=new THREE.Clock();function render(){requestAnimationFrame(render);const delta=clock.getDelta(),t=clock.elapsedTime;if(keeper.userData.mixer)keeper.userData.mixer.update(delta);if(striker.userData.mixer)striker.userData.mixer.update(delta);if(!busy){ball.rotation.x+=.003;ball.rotation.z+=.004;keeper.position.x=Math.sin(t*.65)*.16}crowd.forEach((fan,i)=>{const p=fan.userData.phase;fan.position.y=fan.userData.baseY+Math.abs(Math.sin(t*5.2+p))*.19;fan.rotation.z=Math.sin(t*4.4+p)*.11});renderer.render(scene,camera)}render();
+const clock=new THREE.Clock();function render(){requestAnimationFrame(render);const delta=clock.getDelta(),t=clock.elapsedTime;if(keeper.userData.mixer)keeper.userData.mixer.update(delta);if(striker.userData.mixer)striker.userData.mixer.update(delta);if(!busy){ball.rotation.x+=.003;ball.rotation.z+=.004;keeper.position.x=Math.sin(t*.65)*.16}crowd.forEach((fan,i)=>{const p=fan.userData.phase,cheer=t<crowdCheerUntil?1.9:1;fan.position.y=fan.userData.baseY+Math.abs(Math.sin(t*5.2*cheer+p))*(.19*cheer);fan.rotation.z=Math.sin(t*4.4*cheer+p)*(.11*cheer)});renderer.render(scene,camera)}render();
 document.querySelectorAll('[data-dir]').forEach(b=>b.onclick=()=>{if(busy)return;dir=b.dataset.dir;document.querySelectorAll('[data-dir]').forEach(z=>z.classList.toggle('sel',z===b));document.querySelector('#direction').textContent=dir==='left'?'ESQUERDA':dir==='right'?'DIREITA':'CENTRO'});
 document.querySelector('#power').oninput=e=>{power=+e.target.value;document.querySelector('#powerVal').textContent=power+'%'};
 function announce(t){const m=document.querySelector('#message');m.textContent=t;m.classList.add('show');setTimeout(()=>m.classList.remove('show'),1200)}
@@ -151,7 +151,7 @@ function shoot(){
   const scored=!save;
   busy=false;
   if(scored){
-   goals++;announce(boost.super?'💥 SUPER GOL!':'⚽ GOOOOOL!');
+   goals++;crowdCheerUntil=clock.elapsedTime+3.2;announce(boost.super?'💥 SUPER GOL!':'⚽ GOOOOOL!');
    if(goals%3===0)level++;
    if(goals>record){record=goals;localStorage.setItem('dg_record',record)}
   }else announce('🧤 DEFENDEU!');
