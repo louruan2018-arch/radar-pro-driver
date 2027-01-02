@@ -1,0 +1,8 @@
+{
+  "appId": "com.desafiogol.live",
+  "appName": "DESAFIO GOL",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
