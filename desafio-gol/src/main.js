@@ -107,6 +107,63 @@ const clock=new THREE.Clock();function render(){requestAnimationFrame(render);co
 document.querySelectorAll('[data-dir]').forEach(b=>b.onclick=()=>{if(busy)return;dir=b.dataset.dir;document.querySelectorAll('[data-dir]').forEach(z=>z.classList.toggle('sel',z===b));document.querySelector('#direction').textContent=dir==='left'?'ESQUERDA':dir==='right'?'DIREITA':'CENTRO'});
 document.querySelector('#power').oninput=e=>{power=+e.target.value;document.querySelector('#powerVal').textContent=power+'%'};
 function announce(t){const m=document.querySelector('#message');m.textContent=t;m.classList.add('show');setTimeout(()=>m.classList.remove('show'),1200)}
-function shoot(){if(busy)return;busy=true;const tx=(dir==='left'?-2.5:dir==='right'?2.5:0)+(Math.random()-.5)*(2.3-boost.aim*1.4),ty=1.25+(power/100)*2.1,tz=goalZ-.6;const difficulty=Math.min(.9,.22+(level-1)*.085)-boost.keeper*.14;const gx=Math.random()<difficulty?(Math.random()<.5?-2.5:2.5):0;const save=Math.abs(tx-gx)<1.35&&Math.random()<.72;playModel(striker,/kick|shoot|strike|run/i);playModel(keeper,save?/dive|save|catch|jump/i:/idle|ready|stand/i);const start=performance.now(),from=ball.position.clone();const oldKeeper=keeper.position.clone();function frame(now){let t=Math.min(1,(now-start)/820),e=t*t*(3-2*t);ball.position.set(THREE.MathUtils.lerp(from.x,tx,e),THREE.MathUtils.lerp(from.y,ty,e)+Math.sin(Math.PI*t)*1.15,THREE.MathUtils.lerp(from.z,tz,e));ball.rotation.x+=.18;ball.rotation.z+=.14;keeper.position.x=THREE.MathUtils.lerp(oldKeeper.x,gx,e);keeper.rotation.z=(gx>0?-.55:gx<0?.55:0)*Math.sin(Math.PI*t);if(t<1)requestAnimationFrame(frame);else{busy=false;keeper.rotation.z=0;if(save){announce('🧤 DEFENDEU!')}else{goals++;announce(boost.super?'💥 SUPER GOL!':'⚽ GOOOOOL!');if(goals%3===0)level++;if(goals>record){record=goals;localStorage.setItem('dg_record',record)}}document.querySelector('#goals').textContent=goals;document.querySelector('#level').textContent=level;document.querySelector('#record').textContent=record;boost={aim:0,keeper:0,super:0};setTimeout(()=>{ball.position.set(-.4,.36,5.9);keeper.position.set(0,0,goalZ+1.3)},500)}}requestAnimationFrame(frame)}
+function shoot(){
+ if(busy)return;
+ busy=true;
+ const targetX=(dir==='left'?-2.65:dir==='right'?2.65:0)+(Math.random()-.5)*(1.8-boost.aim*1.2);
+ const targetY=1.05+(power/100)*2.35;
+ const targetZ=goalZ-.85;
+ const difficulty=Math.min(.88,.24+(level-1)*.075)-boost.keeper*.16;
+ const keeperReads=Math.random()<difficulty;
+ const keeperSide=keeperReads?(targetX<-.55?-1:targetX>.55?1:(Math.random()<.5?-1:1)):(Math.random()<.5?-1:1);
+ const keeperReachX=keeperSide*2.45;
+ const save=keeperReads&&Math.abs(targetX-keeperReachX)<1.55&&targetY<3.35;
+ const playerStart=striker.position.clone(),keeperStart=keeper.position.clone(),ballStart=ball.position.clone();
+ const started=performance.now(),approachMs=330,flightMs=920;
+ playModel(striker,/run|jog|walk|approach/i);
+ playModel(keeper,/idle|ready|stand|wait/i);
+ function frame(now){
+  const elapsed=now-started;
+  if(elapsed<approachMs){
+   const p=elapsed/approachMs,e=p*p*(3-2*p);
+   striker.position.z=THREE.MathUtils.lerp(playerStart.z,playerStart.z-.9,e);
+   striker.rotation.x=-.09*Math.sin(Math.PI*p);
+   ball.position.x=THREE.MathUtils.lerp(ballStart.x,-.18,e);
+   ball.position.z=THREE.MathUtils.lerp(ballStart.z,playerStart.z-.95,e);
+   requestAnimationFrame(frame);return;
+  }
+  const p=Math.min(1,(elapsed-approachMs)/flightMs),e=p*p*(3-2*p);
+  if(p<.08)playModel(striker,/kick|shoot|strike/i);
+  if(p<.12)playModel(keeper,save?/dive|save|jump|catch/i:/ready|idle|stand/i);
+  const arc=Math.sin(Math.PI*p)*(0.75+power/100*.65);
+  ball.position.set(THREE.MathUtils.lerp(-.18,targetX,e),THREE.MathUtils.lerp(.38,targetY,e)+arc,THREE.MathUtils.lerp(playerStart.z-.95,targetZ,e));
+  ball.rotation.x+=.24;ball.rotation.z+=.19;
+  const dive=save?Math.sin(Math.PI*Math.min(1,p*1.12)):Math.sin(Math.PI*p)*.55;
+  keeper.position.x=keeperStart.x+keeperSide*2.25*e;
+  keeper.position.y=(save?1.12:0.42)*dive;
+  keeper.rotation.z=keeperSide*.82*dive;
+  keeper.rotation.x=-.18*dive;
+  striker.rotation.x=.08*Math.sin(Math.PI*p);
+  if(p<1){requestAnimationFrame(frame);return;}
+  const scored=!save;
+  busy=false;
+  if(scored){
+   goals++;announce(boost.super?'💥 SUPER GOL!':'⚽ GOOOOOL!');
+   if(goals%3===0)level++;
+   if(goals>record){record=goals;localStorage.setItem('dg_record',record)}
+  }else announce('🧤 DEFENDEU!');
+  document.querySelector('#goals').textContent=goals;
+  document.querySelector('#level').textContent=level;
+  document.querySelector('#record').textContent=record;
+  boost={aim:0,keeper:0,super:0};
+  setTimeout(()=>{
+   ball.position.set(-.4,.36,5.9);ball.rotation.set(0,0,0);
+   striker.position.set(-1.8,0,7.5);striker.rotation.set(0,-.18,0);
+   keeper.position.set(0,0,goalZ+1.3);keeper.rotation.set(0,0,0);
+   playModel(striker,/idle|stand|ready/i);playModel(keeper,/idle|stand|ready/i);
+  },650);
+ }
+ requestAnimationFrame(frame);
+}
 document.querySelector('#shoot').onclick=shoot;
 [['rose','aim','Precisão aumentada 🌹'],['heart','aim','Força reforçada ❤️'],['glasses','keeper','Goleiro enfraquecido 🕶️'],['lion','super','SUPERCHUTE ativado 🦁']].forEach(([id,k,msg])=>document.querySelector('#'+id).onclick=()=>{boost[k]=1;document.querySelector('#toast').textContent=msg});
