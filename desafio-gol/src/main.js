@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const assetLoader=new GLTFLoader();
 const canvas=document.querySelector('#game');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -54,10 +56,36 @@ function person(x,z,keeper=false){
  // shirt piping and chest number
  const stripe=new THREE.Mesh(new THREE.BoxGeometry(.045,.7,.012),trim);stripe.position.set(.18,2.08,-.265);root.add(stripe);
  const number=new THREE.Mesh(new THREE.BoxGeometry(.25,.32,.018),mat(keeper?0x1b2630:0x2b7545));number.position.set(0,2.08,-.285);root.add(number);
- root.userData={keeper};return root
+ root.userData={keeper,mixer:null,clips:[]};
+ const assetName=keeper?'strideford-goalkeeper.glb':'strideford-footballer-a.glb';
+ assetLoader.load('./assets/'+assetName,(gltf)=>{
+   const model=gltf.scene;
+   const bounds=new THREE.Box3().setFromObject(model);
+   const size=bounds.getSize(new THREE.Vector3());
+   const center=bounds.getCenter(new THREE.Vector3());
+   const targetHeight=keeper?3.15:3.25;
+   model.scale.setScalar(targetHeight/Math.max(size.y,0.001));
+   model.position.set(-center.x*model.scale.x,-bounds.min.y*model.scale.y,-center.z*model.scale.z);
+   model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+   root.children.forEach(o=>o.visible=false);
+   root.add(model);
+   const mixer=new THREE.AnimationMixer(model);
+   root.userData.mixer=mixer;
+   root.userData.clips=gltf.animations||[];
+   const idle=root.userData.clips.find(c=>/idle|stand|ready|wait/i.test(c.name))||root.userData.clips[0];
+   if(idle){const action=mixer.clipAction(idle);action.play();root.userData.currentAction=action;}
+ },undefined,(err)=>console.warn('Falha ao carregar modelo '+assetName,err));
+ return root
 }
 const keeper=person(0,goalZ+1.3,true);keeper.scale.set(1.12,1.12,1.12);
 const striker=person(-1.8,7.5,false);striker.rotation.y=-.18;
+function playModel(root,pattern){
+ const clips=root.userData.clips||[];
+ const clip=clips.find(c=>pattern.test(c.name))||clips.find(c=>/run|kick|save|dive|cheer|jump/i.test(c.name));
+ if(!clip||!root.userData.mixer)return;
+ if(root.userData.currentAction)root.userData.currentAction.fadeOut(.12);
+ const action=root.userData.mixer.clipAction(clip);action.reset().fadeIn(.12).play();root.userData.currentAction=action;
+}
 const ball=new THREE.Group();const core=new THREE.Mesh(new THREE.SphereGeometry(.34,32,24),white);core.castShadow=true;ball.add(core);for(let i=0;i<5;i++){let p=sphere(.095,dark,0,0,0);p.position.set(Math.cos(i*1.256)*.25,Math.sin(i*1.256)*.25,.24);ball.add(p)}ball.position.set(-.4,.36,5.9);scene.add(ball);
 const stadium=mat(0x0d2115);for(let side of [-1,1]){box(2,5,38,stadium,side*18,2,-4);for(let row=0;row<4;row++){const glow=new THREE.PointLight(row%2?0x3dff76:0xefffe9,12,16);glow.position.set(side*15,5+row*.25,-5+row*5);scene.add(glow)}}
 const crowd=[];
@@ -75,10 +103,10 @@ for(let i=0;i<100;i++){
 }
 let goals=0,level=1,record=+(localStorage.getItem('dg_record')||0),dir='center',power=70,busy=false,boost={aim:0,keeper:0,super:0};document.querySelector('#record').textContent=record;
 function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(canvas);resize();
-const clock=new THREE.Clock();function render(){requestAnimationFrame(render);const t=clock.getElapsedTime();if(!busy){ball.rotation.x+=.003;ball.rotation.z+=.004;keeper.position.x=Math.sin(t*.65)*.16}crowd.forEach((fan,i)=>{const p=fan.userData.phase;fan.position.y=fan.userData.baseY+Math.abs(Math.sin(t*5.2+p))*.19;fan.rotation.z=Math.sin(t*4.4+p)*.11});renderer.render(scene,camera)}render();
+const clock=new THREE.Clock();function render(){requestAnimationFrame(render);const delta=clock.getDelta(),t=clock.elapsedTime;if(keeper.userData.mixer)keeper.userData.mixer.update(delta);if(striker.userData.mixer)striker.userData.mixer.update(delta);if(!busy){ball.rotation.x+=.003;ball.rotation.z+=.004;keeper.position.x=Math.sin(t*.65)*.16}crowd.forEach((fan,i)=>{const p=fan.userData.phase;fan.position.y=fan.userData.baseY+Math.abs(Math.sin(t*5.2+p))*.19;fan.rotation.z=Math.sin(t*4.4+p)*.11});renderer.render(scene,camera)}render();
 document.querySelectorAll('[data-dir]').forEach(b=>b.onclick=()=>{if(busy)return;dir=b.dataset.dir;document.querySelectorAll('[data-dir]').forEach(z=>z.classList.toggle('sel',z===b));document.querySelector('#direction').textContent=dir==='left'?'ESQUERDA':dir==='right'?'DIREITA':'CENTRO'});
 document.querySelector('#power').oninput=e=>{power=+e.target.value;document.querySelector('#powerVal').textContent=power+'%'};
 function announce(t){const m=document.querySelector('#message');m.textContent=t;m.classList.add('show');setTimeout(()=>m.classList.remove('show'),1200)}
-function shoot(){if(busy)return;busy=true;const tx=(dir==='left'?-2.5:dir==='right'?2.5:0)+(Math.random()-.5)*(2.3-boost.aim*1.4),ty=1.25+(power/100)*2.1,tz=goalZ-.6;const difficulty=Math.min(.9,.22+(level-1)*.085)-boost.keeper*.14;const gx=Math.random()<difficulty?(Math.random()<.5?-2.5:2.5):0;const save=Math.abs(tx-gx)<1.35&&Math.random()<.72;const start=performance.now(),from=ball.position.clone();const oldKeeper=keeper.position.clone();function frame(now){let t=Math.min(1,(now-start)/820),e=t*t*(3-2*t);ball.position.set(THREE.MathUtils.lerp(from.x,tx,e),THREE.MathUtils.lerp(from.y,ty,e)+Math.sin(Math.PI*t)*1.15,THREE.MathUtils.lerp(from.z,tz,e));ball.rotation.x+=.18;ball.rotation.z+=.14;keeper.position.x=THREE.MathUtils.lerp(oldKeeper.x,gx,e);keeper.rotation.z=(gx>0?-.55:gx<0?.55:0)*Math.sin(Math.PI*t);if(t<1)requestAnimationFrame(frame);else{busy=false;keeper.rotation.z=0;if(save){announce('🧤 DEFENDEU!')}else{goals++;announce(boost.super?'💥 SUPER GOL!':'⚽ GOOOOOL!');if(goals%3===0)level++;if(goals>record){record=goals;localStorage.setItem('dg_record',record)}}document.querySelector('#goals').textContent=goals;document.querySelector('#level').textContent=level;document.querySelector('#record').textContent=record;boost={aim:0,keeper:0,super:0};setTimeout(()=>{ball.position.set(-.4,.36,5.9);keeper.position.set(0,0,goalZ+1.3)},500)}}requestAnimationFrame(frame)}
+function shoot(){if(busy)return;busy=true;const tx=(dir==='left'?-2.5:dir==='right'?2.5:0)+(Math.random()-.5)*(2.3-boost.aim*1.4),ty=1.25+(power/100)*2.1,tz=goalZ-.6;const difficulty=Math.min(.9,.22+(level-1)*.085)-boost.keeper*.14;const gx=Math.random()<difficulty?(Math.random()<.5?-2.5:2.5):0;const save=Math.abs(tx-gx)<1.35&&Math.random()<.72;playModel(striker,/kick|shoot|strike|run/i);playModel(keeper,save?/dive|save|catch|jump/i:/idle|ready|stand/i);const start=performance.now(),from=ball.position.clone();const oldKeeper=keeper.position.clone();function frame(now){let t=Math.min(1,(now-start)/820),e=t*t*(3-2*t);ball.position.set(THREE.MathUtils.lerp(from.x,tx,e),THREE.MathUtils.lerp(from.y,ty,e)+Math.sin(Math.PI*t)*1.15,THREE.MathUtils.lerp(from.z,tz,e));ball.rotation.x+=.18;ball.rotation.z+=.14;keeper.position.x=THREE.MathUtils.lerp(oldKeeper.x,gx,e);keeper.rotation.z=(gx>0?-.55:gx<0?.55:0)*Math.sin(Math.PI*t);if(t<1)requestAnimationFrame(frame);else{busy=false;keeper.rotation.z=0;if(save){announce('🧤 DEFENDEU!')}else{goals++;announce(boost.super?'💥 SUPER GOL!':'⚽ GOOOOOL!');if(goals%3===0)level++;if(goals>record){record=goals;localStorage.setItem('dg_record',record)}}document.querySelector('#goals').textContent=goals;document.querySelector('#level').textContent=level;document.querySelector('#record').textContent=record;boost={aim:0,keeper:0,super:0};setTimeout(()=>{ball.position.set(-.4,.36,5.9);keeper.position.set(0,0,goalZ+1.3)},500)}}requestAnimationFrame(frame)}
 document.querySelector('#shoot').onclick=shoot;
 [['rose','aim','Precisão aumentada 🌹'],['heart','aim','Força reforçada ❤️'],['glasses','keeper','Goleiro enfraquecido 🕶️'],['lion','super','SUPERCHUTE ativado 🦁']].forEach(([id,k,msg])=>document.querySelector('#'+id).onclick=()=>{boost[k]=1;document.querySelector('#toast').textContent=msg});
