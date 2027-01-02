@@ -6,7 +6,7 @@ on:
       - 'desafio-gol/**'
       - '.github/workflows/desafio-gol-android.yml'
   push:
-    branches: [desafio-gol-apk]
+    branches: [main, desafio-gol-apk]
     paths:
       - 'desafio-gol/**'
       - '.github/workflows/desafio-gol-android.yml'
