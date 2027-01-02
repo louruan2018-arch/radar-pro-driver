@@ -115,13 +115,16 @@ function shoot(){
  const targetZ=goalZ-.85;
  const difficulty=Math.min(.88,.24+(level-1)*.075)-boost.keeper*.16;
  const keeperReads=Math.random()<difficulty;
- const keeperSide=keeperReads?(targetX<-.55?-1:targetX>.55?1:(Math.random()<.5?-1:1)):(Math.random()<.5?-1:1);
- const keeperReachX=keeperSide*2.45;
- const save=keeperReads&&Math.abs(targetX-keeperReachX)<1.55&&targetY<3.35;
+ const keeperTargetX=keeperReads?THREE.MathUtils.clamp(targetX,-2.45,2.45):(Math.random()<.5?-2.25:2.25);
+ const keeperSide=keeperTargetX<0?-1:1;
+ const keeperReachX=keeperTargetX;
+ const insideFrame=Math.abs(targetX)<goalW/2-.35&&targetY>.38&&targetY<goalH-.2;
+ const save=insideFrame&&keeperReads&&Math.abs(targetX-keeperReachX)<1.45&&targetY<3.65;
  const playerStart=striker.position.clone(),keeperStart=keeper.position.clone(),ballStart=ball.position.clone();
  const started=performance.now(),approachMs=330,flightMs=920;
  playModel(striker,/run|jog|walk|approach/i);
  playModel(keeper,/idle|ready|stand|wait/i);
+ let kickStarted=false,diveStarted=false;
  function frame(now){
   const elapsed=now-started;
   if(elapsed<approachMs){
@@ -133,13 +136,13 @@ function shoot(){
    requestAnimationFrame(frame);return;
   }
   const p=Math.min(1,(elapsed-approachMs)/flightMs),e=p*p*(3-2*p);
-  if(p<.08)playModel(striker,/kick|shoot|strike/i);
-  if(p<.12)playModel(keeper,save?/dive|save|jump|catch/i:/ready|idle|stand/i);
+  if(!kickStarted&&p>=.015){kickStarted=true;playModel(striker,/kick|shoot|strike/i)}
+  if(!diveStarted&&p>=.025){diveStarted=true;playModel(keeper,save?/dive|save|jump|catch/i:/ready|idle|stand/i)}
   const arc=Math.sin(Math.PI*p)*(0.75+power/100*.65);
   ball.position.set(THREE.MathUtils.lerp(-.18,targetX,e),THREE.MathUtils.lerp(.38,targetY,e)+arc,THREE.MathUtils.lerp(playerStart.z-.95,targetZ,e));
   ball.rotation.x+=.24;ball.rotation.z+=.19;
   const dive=save?Math.sin(Math.PI*Math.min(1,p*1.12)):Math.sin(Math.PI*p)*.55;
-  keeper.position.x=keeperStart.x+keeperSide*2.25*e;
+  keeper.position.x=keeperStart.x+keeperReachX*e;
   keeper.position.y=(save?1.12:0.42)*dive;
   keeper.rotation.z=keeperSide*.82*dive;
   keeper.rotation.x=-.18*dive;
